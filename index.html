@@ -65,10 +65,20 @@
           intro.remove();
           return;
         }
+        let muted = false;
+        try { muted = localStorage.getItem("portfolio-marvel.sound") === "off"; } catch {}
+        const introShot = muted || document.hidden ? null : new Audio("assets/web-shot.wav");
         intro.hidden = false;
+        if (introShot) {
+          introShot.volume = .56;
+          // Autoplay may be blocked. Never replay an opening sound after the intro.
+          introShot.play().catch(() => {});
+          setTimeout(() => introShot.pause(), 850);
+        }
         const listeners = new AbortController();
         const options = {signal:listeners.signal, once:true};
         function dismiss() {
+          introShot?.pause();
           listeners.abort();
           intro.remove();
         }
