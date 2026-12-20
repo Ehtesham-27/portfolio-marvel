@@ -18,8 +18,8 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="marvel.css?v=hang" id="marvel-style" media="not all" />
-    <link rel="stylesheet" href="themes.css?v=spiderhint" />
-    <script type="module" src="script.js?v=profirst"></script>
+    <link rel="stylesheet" href="themes.css?v=core" />
+    <script type="module" src="script.js?v=core"></script>
     <link rel="icon" href="assets/professional.svg" />
   </head>
   <body>
@@ -155,14 +155,34 @@
       <section id="home" aria-label="Introduction">
         <h1><span class="pro-only">Hi, I’m </span><span class="issue">Marvel fan edition &nbsp; / &nbsp; No. 01</span><strong>Md Ehtesham</strong></h1>
         <div class="halo pro-only" aria-hidden="true"></div>
-        <img
-          class="portrait"
+        <div class="portrait">
+          <img
           src="assets/ehtesham.webp"
           width="1254"
           height="1254"
           fetchpriority="high"
-          alt="Portrait of Md Ehtesham"
-        />
+            alt="Portrait of Md Ehtesham"
+          />
+          <button class="chest-core pro-only" type="button" aria-label="Activate arc reactor and open Marvel theme" title="Activate Marvel theme">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="housing" x2=".75" y2="1">
+                  <stop stop-color="#d6eaff"/><stop offset=".28" stop-color="#223348"/>
+                  <stop offset=".55" stop-color="#060d19"/><stop offset=".83" stop-color="#557488"/><stop offset="1" stop-color="#1b2d40"/>
+                </linearGradient>
+                <radialGradient id="plasma">
+                  <stop offset=".38" stop-color="#fff"/><stop offset=".76" stop-color="#abffff"/><stop offset="1" stop-color="#21bdff"/>
+                </radialGradient>
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="url(#housing)" stroke="#080c18" stroke-width="3"/>
+              <circle cx="60" cy="60" r="49" fill="#0e243a" stroke="#5cbfdb" stroke-width="2"/>
+              <circle cx="60" cy="60" r="40" fill="none" stroke="#84f6ff" stroke-width="14" pathLength="120" stroke-dasharray="7 3"/>
+              <circle cx="60" cy="60" r="40" fill="none" stroke="white" stroke-width="6" pathLength="120" stroke-dasharray="7 3"/>
+              <circle cx="60" cy="60" r="29" fill="url(#housing)" stroke="#7aeaff" stroke-width="2"/>
+              <circle cx="60" cy="60" r="23" fill="url(#plasma)"/>
+            </svg>
+          </button>
+        </div>
         <div class="objects" aria-hidden="true"><i></i><i></i></div>
         <div class="intro">
           <h2>Full Stack Developer</h2>

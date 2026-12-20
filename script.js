@@ -232,11 +232,13 @@ webTop.addEventListener("click", event => {
 });
 
 let transition;
-header.querySelector(".theme-hint").addEventListener("click", () => {
+function openMarvel() {
   picker.value = "marvel";
   picker.focus({preventScroll:true});
   picker.dispatchEvent(new Event("change"));
-});
+}
+header.querySelector(".theme-hint").addEventListener("click", openMarvel);
+hero.querySelector(".chest-core").addEventListener("click", openMarvel);
 picker.addEventListener("change", () => {
   const theme = picker.value;
   if (theme === root.dataset.theme) return;
