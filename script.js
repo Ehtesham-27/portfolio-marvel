@@ -100,8 +100,10 @@ async function enhance() {
   }
 }
 
+const reactor = hero.querySelector(".chest-core");
 function applyTheme(theme) {
   const professional = theme === "professional";
+  reactor.setAttribute("aria-label", professional ? "Activate arc reactor and open Marvel theme" : "Return to Professional theme");
   root.dataset.theme = theme;
   syncTrail();
   syncScrollWeb();
@@ -181,7 +183,7 @@ document.addEventListener("pointerdown", event => {
 }, true);
 document.addEventListener("click", event => {
   if (root.dataset.theme !== "marvel" || !motion.matches || event.detail === 0 ||
-      event.target.closest(".theme-picker, #web-top")) return;
+      event.target.closest(".theme-picker, #web-top, .chest-core")) return;
   const {clientX:x, clientY:y} = event;
   if (press && Math.hypot(x - press.x, y - press.y) > 9) return;
   castAt(x, y);
@@ -208,10 +210,9 @@ function openMarvel() {
   picker.dispatchEvent(new Event("change"));
 }
 header.querySelector(".theme-hint").addEventListener("click", openMarvel);
-const reactor = hero.querySelector(".chest-core");
 let returnGlow;
 const chargeDuration = 480;
-function animateSparks(inward) {
+function drawSparksIn() {
   const sparks = document.createElement("span");
   sparks.className = "core-sparks";
   sparks.setAttribute("aria-hidden", "true");
@@ -229,9 +230,9 @@ function animateSparks(inward) {
       {transform:path(.25), opacity:1, offset:.2},
       {transform:path(.78), opacity:.85, offset:.68},
       {transform:path(1) + " scale(.2)", opacity:0}
-    ], {duration:inward ? chargeDuration - 115 + Math.random()*60 : 650 + Math.random()*390,
-        delay:Math.random() * (inward ? 35 : 65),
-        direction:inward ? "reverse" : "normal",
+    ], {duration:chargeDuration - 115 + Math.random()*60,
+        delay:Math.random() * 35,
+        direction:"reverse",
         easing:"cubic-bezier(.2,.55,.35,1)", fill:"both"});
   }
   Promise.allSettled(sparks.getAnimations({subtree:true}).map(a => a.finished)).then(() => sparks.remove());
@@ -246,11 +247,16 @@ function resetCharge(stopAudio = true) {
   reactor.removeAttribute("aria-busy");
 }
 reactor.addEventListener("click", () => {
-  if (chargeTimer || root.dataset.theme !== "professional") return;
+  if (chargeTimer || transition) return;
+  if (root.dataset.theme === "marvel") {
+    picker.value = "professional";
+    picker.dispatchEvent(new Event("change"));
+    return;
+  }
   if (!motion.matches) return openMarvel();
   returnGlow?.cancel();
   hero.querySelectorAll(".core-sparks").forEach(el => el.remove());
-  animateSparks(true);
+  drawSparksIn();
   reactor.classList.add("charging");
   reactor.setAttribute("aria-busy", "true");
   if (soundButton.getAttribute("aria-pressed") === "true") {
@@ -367,10 +373,7 @@ picker.addEventListener("change", async () => {
     }
     await armor.animate([{clipPath:iris(0)},{clipPath:iris(radius)}],timing).finished;
     if (transition !== armor) return;
-    if (reverse) {
-      if (motion.matches) animateSparks(false);
-      return;
-    }
+    if (reverse) return;
     switchTheme();
     hud.animate([{transform:"scale(1)"},{transform:"scale(2.1)"}],
       {duration:520,easing:"cubic-bezier(.5,0,.7,1)",fill:"forwards"});
