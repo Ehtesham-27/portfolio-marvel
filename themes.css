@@ -103,3 +103,31 @@ header .resume {margin-left:0}
   .web-wipe {display:none}
 }
 body:has(.web-wipe) .objects i {display:none}
+
+.click-web {
+  position:fixed;
+  z-index:101;
+  width:1px;
+  height:1px;
+  overflow:visible;
+  pointer-events:none;
+  fill:none;
+  stroke:#f7fdff;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  filter:drop-shadow(0 1px 1px #061023) drop-shadow(0 0 3px #8bdeff80);
+}
+.click-web path:first-child {stroke-width:3;animation:web-thread 320ms ease-out both}
+.click-web path:last-child {animation:web-impact 530ms 80ms ease-out both}
+@keyframes web-thread {
+  from {stroke-dashoffset:1}
+  32% {stroke-dashoffset:0}
+  to {stroke-dashoffset:-1;opacity:0}
+}
+@keyframes web-impact {
+  from {transform:scale(.05) rotate(-12deg);opacity:0}
+  26% {transform:scale(1.08);opacity:1}
+  48% {transform:scale(.96);opacity:1}
+  to {transform:scale(1.18);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.click-web{display:none}}

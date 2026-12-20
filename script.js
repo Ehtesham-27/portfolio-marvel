@@ -131,6 +131,56 @@ function shootWeb() {
   webShot.play().catch(() => {});
 }
 
+// A short strand hits the pointer, then expands into a small web.
+function castAt(x, y) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.classList.add("click-web");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.left = x + "px";
+  svg.style.top = y + "px";
+  const radius = Math.min(70, innerWidth * .13);
+  const side = x < innerWidth / 2 ? 1 : -1;
+  const vertical = y > innerHeight * .72 ? -1 : 1;
+  const strand = document.createElementNS(ns, "path");
+  strand.setAttribute("d", "M" + [side * radius * 2.6, vertical * radius * 2.9] +
+    " Q" + [side * radius * .85, vertical * radius * 1.85] + " 0 0");
+  strand.setAttribute("pathLength", "1");
+  strand.setAttribute("stroke-dasharray", "1 1");
+  const burst = document.createElementNS(ns, "path");
+  const point = (i, scale) => {
+    const a = i * Math.PI / 5 + .23;
+    return [Math.cos(a) * radius * scale, Math.sin(a) * radius * scale];
+  };
+  let d = "";
+  for (let i = 0; i < 10; i++) {
+    d += "M0 0L" + point(i, i % 2 ? .97 : 1.15);
+    for (const r of [.26, .54, .88]) {
+      d += "M" + point(i, r) + "Q" + point(i + .5, r * .64) + " " + point(i + 1, r);
+    }
+  }
+  burst.setAttribute("d", d);
+  svg.append(strand, burst);
+  (document.querySelector("dialog[open]") || document.body).append(svg);
+  svg.addEventListener("animationend", event => {
+    if (event.animationName === "web-impact") svg.remove();
+  });
+  setTimeout(() => svg.remove(), 850);
+}
+
+let press;
+document.addEventListener("pointerdown", event => {
+  press = {x:event.clientX, y:event.clientY};
+}, true);
+document.addEventListener("click", event => {
+  if (root.dataset.theme !== "marvel" || !motion.matches || event.detail === 0 ||
+      event.target.closest(".theme-picker")) return;
+  const {clientX:x, clientY:y} = event;
+  if (press && Math.hypot(x - press.x, y - press.y) > 9) return;
+  castAt(x, y);
+  shootWeb();
+});
+
 let transition;
 picker.addEventListener("change", () => {
   const theme = picker.value;
@@ -152,6 +202,7 @@ picker.addEventListener("change", () => {
   }
 
   if (motion.matches) shootWeb();
+  document.querySelectorAll(".click-web").forEach(el => el.remove());
   transition?.skipTransition();
   if (!motion.matches) {
     switchTheme();
