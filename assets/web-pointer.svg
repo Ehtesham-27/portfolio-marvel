@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <path id="arrow" d="M2 2 27 15 16 17 10 28Z"/>
+    <clipPath id="inside"><use href="#arrow"/></clipPath>
+  </defs>
+  <use href="#arrow" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <use href="#arrow" fill="#ed1833" stroke="#0c1022" stroke-width="2" stroke-linejoin="round"/>
+  <g clip-path="url(#inside)" fill="none" stroke="#111326" stroke-width="1.2">
+    <path d="M2 2 16 17M2 2 13 24M2 2 23 16"/>
+    <path d="M5 14Q7 10 9 10Q10 8 14 8M7 21Q9 16 14 15Q16 11 21 12"/>
+  </g>
+  <path d="M11 11 16 17 12 17Z" fill="white"/>
+</svg>

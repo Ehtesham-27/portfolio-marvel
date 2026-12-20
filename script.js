@@ -1,3 +1,4 @@
+import {clearTrail, syncTrail} from "./trail.js";
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");
 const toggle = header.querySelector("[aria-controls=navigation]");
@@ -68,6 +69,7 @@ async function enhance() {
 function applyTheme(theme) {
   const professional = theme === "professional";
   root.dataset.theme = theme;
+  syncTrail();
   picker.value = theme;
   document.getElementById("marvel-style").disabled = professional;
   document.title = "Md Ehtesham — " + (professional ? "Full Stack Developer" : "Marvel Fan Edition");
@@ -201,6 +203,7 @@ picker.addEventListener("change", () => {
     }
   }
 
+  clearTrail();
   if (motion.matches) shootWeb();
   document.querySelectorAll(".click-web").forEach(el => el.remove());
   transition?.skipTransition();

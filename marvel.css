@@ -60,3 +60,20 @@ p,dd { color:#e2dacc; }
   #home { background-size:auto,145% 100%,5px 5px,auto; }
 }
 .pro-only {display:none}
+
+@media (hover:hover) and (pointer:fine) {
+  html[data-theme="marvel"] { cursor:url("assets/web-pointer.svg") 2 2, auto; }
+  html[data-theme="marvel"] :is(a,button,summary,select,.spin-control,.shot) {
+    cursor:url("assets/web-link.svg") 2 2, pointer;
+  }
+  html[data-theme="marvel"] .spin-control.turning {cursor:grabbing}
+}
+.silk-trail {
+  position:fixed;
+  left:0;
+  top:0;
+  z-index:99;
+  pointer-events:none;
+  width:520px;
+  height:520px;
+}
