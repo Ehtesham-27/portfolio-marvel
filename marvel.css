@@ -3,7 +3,7 @@ body { color:var(--paper); }
 header, header.solid { background:var(--ink); border-bottom:3px solid var(--paper); }
 .brand { background:var(--red); color:white; padding:0 10px 2px 6px; transform:skew(-6deg); }
 .brand span { color:white; }
-nav,.resume,.actions a,small,.issue,.intro h2,h3 { text-transform:uppercase; font-weight:850; }
+nav,.resume,.actions a,small,.intro h2,h3 { text-transform:uppercase; font-weight:850; }
 .resume { border:2px solid var(--paper); border-radius:0; }
 #home {
   background:linear-gradient(transparent 65%,var(--ink) 94%),
@@ -13,7 +13,7 @@ nav,.resume,.actions a,small,.issue,.intro h2,h3 { text-transform:uppercase; fon
 }
 .halo { display:none; }
 h1 { top:max(11%,90px); transform:rotate(-2deg); }
-.issue, .panel small {
+.panel small {
   display:inline-block; color:var(--ink); background:var(--accent);
   padding:5px 14px; border:2px solid var(--ink); box-shadow:3px 3px var(--ink);
   letter-spacing:.09em; font:900 clamp(12px,1vw,19px) Outfit,sans-serif;
