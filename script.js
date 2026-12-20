@@ -208,10 +208,10 @@ function openMarvel() {
 header.querySelector(".theme-hint").addEventListener("click", openMarvel);
 const reactor = hero.querySelector(".chest-core");
 let chargeTimer;
-function resetCharge() {
+function resetCharge(stopAudio = true) {
   clearTimeout(chargeTimer);
   chargeTimer = null;
-  powerUp.pause();
+  if (stopAudio) powerUp.pause();
   reactor.classList.remove("charging");
   reactor.removeAttribute("aria-busy");
 }
@@ -225,7 +225,7 @@ reactor.addEventListener("click", () => {
     powerUp.currentTime = 0;
     powerUp.play().catch(() => {});
   }
-  chargeTimer = setTimeout(openMarvel, 1550);
+  chargeTimer = setTimeout(openMarvel, 480);
 });
 window.addEventListener("pagehide", resetCharge);
 document.addEventListener("visibilitychange", () => {
@@ -240,7 +240,7 @@ picker.addEventListener("change", async () => {
   const offset = section?.getBoundingClientRect().top;
 
   function switchTheme() {
-    if (fromReactor) resetCharge();
+    if (fromReactor) resetCharge(false);
     ++generation;
     stop?.();
     stop = null;
@@ -269,17 +269,41 @@ picker.addEventListener("change", async () => {
     powerUp.playbackRate = 1.75;
     powerUp.play().catch(() => {});
   }
-  // Swap the theme while the iris completely covers the page.
-  const open = "circle(75vmax at 50% 50%)";
-  const closed = "circle(0px at 50% 50%)";
+  // Measure the illuminated core before changing the portrait layout.
+  const box = reactor.getBoundingClientRect();
+  const w = armor.clientWidth, h = armor.clientHeight;
+  const onScreen = box.width && box.top >= 0 && box.bottom <= h + 2;
+  const x = onScreen ? box.left + box.width / 2 : w / 2;
+  const y = onScreen ? box.top + box.height * .48 : h / 2;
+  const radius = Math.ceil(Math.hypot(Math.max(x,w-x), Math.max(y,h-y))) + 3;
+  const duration = fromReactor ? 870 : 630;
+  const hud = armor.querySelector(".armor-hud");
+  const size = hud.offsetWidth;
+  const startScale = onScreen ? box.width / size * 1.45 : .16;
+  const origin = "translate(" + (x-w/2) + "px," + (y-h/2) + "px)";
+  const timing = {duration,easing:"cubic-bezier(.42,0,.22,1)",fill:"forwards"};
+  const iris = r => "circle(" + r + "px at " + x + "px " + y + "px)";
+  armor.style.setProperty("--lock-time", duration + "ms");
+  hud.animate([
+    {transform:origin+" scale("+startScale+")"},
+    {transform:"translate(0,0) scale(1)"}
+  ], timing);
+  // A luminous wave follows the iris to the farthest viewport corner.
+  const wave = document.createElement("div");
+  wave.className = "charge-wave";
+  wave.style.left = x + "px";
+  wave.style.top = y + "px";
+  wave.style.width = 2 * radius + "px";
+  armor.append(wave);
+  wave.animate([{transform:"scale(0)"},{transform:"scale(1)"}],timing);
   try {
-    await armor.animate([{clipPath:closed},{clipPath:open}], {
-      duration:320,easing:"cubic-bezier(.55,0,.3,1)",fill:"forwards"
-    }).finished;
+    await armor.animate([{clipPath:iris(0)},{clipPath:iris(radius)}],timing).finished;
     if (transition !== armor) return;
     switchTheme();
-    await armor.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(1.38)"}], {
-      delay:130,duration:370,easing:"ease-in",fill:"forwards"
+    hud.animate([{transform:"scale(1)"},{transform:"scale(2.1)"}],
+      {duration:520,easing:"cubic-bezier(.5,0,.7,1)",fill:"forwards"});
+    await armor.animate([{opacity:1},{opacity:0}], {
+      delay:65,duration:455,easing:"ease-in-out",fill:"forwards"
     }).finished;
   } finally {
     armor.remove();

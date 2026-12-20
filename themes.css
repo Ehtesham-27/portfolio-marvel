@@ -79,15 +79,15 @@ header .resume {margin-left:0}
   color:#62e9ff;
   filter:drop-shadow(0 0 9px #14caff);
 }
-.armor-hud svg:first-child {width:100%;animation:armor-lock .8s ease-out both}
-.armor-hud svg:last-child {position:absolute;inset:28%;width:44%;animation:core-lock .52s ease-out both}
+.armor-hud svg:first-child {width:100%;animation:armor-lock var(--lock-time) ease-out both}
+.armor-hud svg:last-child {position:absolute;inset:28%;width:44%;animation:core-lock var(--lock-time) ease-out both}
 @keyframes armor-lock {
-  from {transform:rotate(-115deg) scale(1.45)}
+  from {transform:rotate(-145deg) scale(.94)}
   65% {transform:rotate(6deg) scale(.97)}
   to {transform:rotate(0) scale(1)}
 }
 @keyframes core-lock {
-  from {transform:scale(.35);opacity:0}
+  from {transform:scale(1.6);opacity:.85}
   to {transform:scale(1);opacity:1}
 }
 body:has(.armor-wipe) .objects i {display:none}
@@ -221,9 +221,9 @@ body:has(.armor-wipe) .objects i {display:none}
 .chest-core svg {filter:drop-shadow(0 2px 3px #020913) drop-shadow(0 0 5px #36dcffad)}
 .charge-ring {stroke-dasharray:1;stroke-dashoffset:1}
 @media(prefers-reduced-motion:no-preference){
-  .chest-core.charging svg {animation:charge-core 1.55s ease-in both}
-  .charging .charge-ring {animation:trace-core 1.12s ease-in-out forwards}
-  .chest-core.charging::before {animation:spill-light 1.55s ease-out both}
+  .chest-core.charging svg {animation:charge-core .58s ease-in both}
+  .charging .charge-ring {animation:trace-core .47s ease-in-out forwards}
+  .chest-core.charging::before {animation:spill-light .58s ease-out both}
   @keyframes trace-core {to {stroke-dashoffset:0}}
   @keyframes charge-core {
     0% {filter:brightness(.85)}
@@ -236,3 +236,23 @@ body:has(.armor-wipe) .objects i {display:none}
     85%,100% {opacity:1;scale:2.6}
   }
 }
+
+.charge-wave {
+  position:absolute;
+  aspect-ratio:1;
+  translate:-50% -50%;
+  border-radius:50%;
+  border:4px solid #d7ffff;
+  box-shadow:inset 0 0 18px #56f8ff,inset 0 0 55px #00baff;
+  pointer-events:none;
+}
+.armor-hud::before {
+  content:"";
+  position:absolute;
+  inset:-10%;
+  border-radius:50%;
+  background:repeating-conic-gradient(#7aefff 0deg 1deg,transparent 1deg 4deg);
+  mask-image:radial-gradient(closest-side,transparent 93%,black 94% 99%,transparent);
+  animation:calibrate var(--lock-time) ease-out both;
+}
+@keyframes calibrate {from {transform:rotate(95deg)} to {transform:rotate(0)}}
