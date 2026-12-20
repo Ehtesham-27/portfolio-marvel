@@ -8,7 +8,9 @@ An independent comic-themed portfolio with draggable Three.js props, sound effec
 
 Serve the repository root with a static HTTP server. GitHub Pages serves the main branch directly. The project demos are hosted separately.
 
-After editing scene-source.js or sounds.js, rebuild the checked-in WebGL module.
+Visitors can choose Marvel or Professional in the header. This site stores that choice under its own local storage key.
+
+After editing scene-source.js, professional-source.js or sounds.js, rebuild the checked-in WebGL module.
 
 ```sh
 npm install --no-save --package-lock=false three@0.187.0 esbuild@0.28.2

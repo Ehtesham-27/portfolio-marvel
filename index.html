@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="marvel">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,6 +17,16 @@
       crossorigin
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="marvel.css" id="marvel-style" />
+    <link rel="stylesheet" href="themes.css" />
+    <script>
+      try {
+        if (localStorage.getItem("portfolio-marvel.theme") === "professional") {
+          document.documentElement.dataset.theme = "professional";
+          document.getElementById("marvel-style").disabled = true;
+        }
+      } catch {}
+    </script>
     <script type="module" src="script.js"></script>
     <link rel="icon" href="assets/mark.svg" />
   </head>
@@ -26,6 +36,15 @@
       <a href="#home" class="brand" aria-label="ME. Md Ehtesham home"
         >ME<span>.</span></a
       >
+      <label class="theme-picker">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/>
+        </svg>
+        <select aria-label="Portfolio theme">
+          <option value="marvel">Marvel</option>
+          <option value="professional">Professional</option>
+        </select>
+      </label>
       <nav id="navigation" aria-label="Main">
         <a href="#about">About</a><a href="#skills">Skills</a
         ><a href="#projects">Projects</a><a href="#contact">Contact</a>
@@ -48,7 +67,8 @@
     </header>
     <main>
       <section id="home" aria-label="Introduction">
-        <h1><span class="issue">Marvel fan edition &nbsp; / &nbsp; No. 01</span><strong>Md Ehtesham</strong></h1>
+        <h1><span class="pro-only">Hi, I’m </span><span class="issue">Marvel fan edition &nbsp; / &nbsp; No. 01</span><strong>Md Ehtesham</strong></h1>
+        <div class="halo pro-only" aria-hidden="true"></div>
         <img
           class="portrait"
           src="assets/ehtesham.webp"
@@ -87,7 +107,7 @@
       </section>
       <section id="about" class="panel">
         <small>01 / About</small>
-        <h2>Origin <em>story.</em></h2>
+        <h2><span class="marvel-only">Origin <em>story.</em></span><span class="pro-only">Behind the <em>work.</em></span></h2>
         <ol class="story">
           <li>
             <div class="scene-art" aria-hidden="true">
@@ -203,7 +223,7 @@
       </section>
       <section id="projects" class="panel">
         <small>03 / Projects</small>
-        <h2>Project <em>files.</em></h2>
+        <h2><span class="marvel-only">Project <em>files.</em></span><span class="pro-only">Selected <em>work.</em></span></h2>
         <div class="projects">
           <article>
             <button class="shot" type="button" aria-label="Enlarge DSA Quest screenshot" aria-haspopup="dialog">
@@ -298,14 +318,14 @@
       </section>
       <section id="contact" class="panel">
         <small>04 / Contact</small>
-        <h2>Team <em>up.</em></h2>
+        <h2><span class="marvel-only">Team <em>up.</em></span><span class="pro-only">Get in <em>touch.</em></span></h2>
         <div class="contact-links">
           <a class="email" href="mailto:officialehtesham23@gmail.com">officialehtesham23@gmail.com ↗</a>
         </div>
       </section>
     </main>
     <footer>
-      <span>Unofficial Marvel fan edition</span>
+      <span class="marvel-only">Unofficial Marvel fan edition</span>
       <span>© 2026 Md Ehtesham</span>
       <a href="https://github.com/Ehtesham-27">GitHub ↗</a>
       <a href="https://linkedin.com/in/md-ehteshamul-haque-b93771336"

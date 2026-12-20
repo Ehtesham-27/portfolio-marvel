@@ -1,3 +1,4 @@
+export {start as startProfessional} from "./professional-source.js";
 import {setupSounds} from "./sounds.js";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {TessellateModifier} from "three/addons/modifiers/TessellateModifier.js";
@@ -216,7 +217,7 @@ export function start(hero) {
     el.setAttribute("aria-valuemin","0");
     el.setAttribute("aria-valuemax","360");
     el.setAttribute("aria-label",i?"Hammer rotation":"Helmet rotation");
-    el.title="Drag to rotate · Double-click to reset";
+    el.title="Drag to rotate Â· Double-click to reset";
     hero.append(el);
     let drag=null;
     function update(){

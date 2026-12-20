@@ -47,21 +47,47 @@ addEventListener("scroll", highlight, { passive: true });
 
 const hero = document.querySelector("#home");
 const motion = matchMedia("(prefers-reduced-motion:no-preference)");
-let stop;
+const picker = header.querySelector(".theme-picker select");
+const root = document.documentElement;
+let stop, generation = 0;
+
 async function enhance() {
-  if (!motion.matches || navigator.connection?.saveData) {
-    stop?.();
-    stop = null;
-    return;
-  }
+  const request = ++generation;
+  stop?.();
+  stop = null;
+  if (!motion.matches || navigator.connection?.saveData) return;
   try {
-    const { start } = await import("./assets/scene.js");
-    if (motion.matches && !stop) stop = start(hero);
+    const {start, startProfessional} = await import("./assets/scene.js");
+    if (generation !== request) return;
+    stop = root.dataset.theme === "professional" ? startProfessional(hero) : start(hero);
   } catch (error) {
     console.warn(error);
-    // CSS lighting and shapes remain available without WebGL.
   }
 }
+
+function applyTheme(theme) {
+  const professional = theme === "professional";
+  root.dataset.theme = theme;
+  picker.value = theme;
+  document.getElementById("marvel-style").disabled = professional;
+  document.title = "Md Ehtesham — " + (professional ? "Full Stack Developer" : "Marvel Fan Edition");
+  document.querySelector('meta[name="theme-color"]').content = professional ? "#09080e" : "#100f11";
+  document.querySelector('link[rel="icon"]').href = professional ? "assets/professional.svg" : "assets/mark.svg";
+  highlight();
+}
+
+applyTheme(root.dataset.theme);
+picker.addEventListener("change", () => {
+  const section = [...document.querySelectorAll("main section")].reverse()
+    .find(el => el.getBoundingClientRect().top <= header.offsetHeight + 10);
+  const offset = section?.getBoundingClientRect().top;
+  applyTheme(picker.value);
+  try { localStorage.setItem("portfolio-marvel.theme", picker.value); } catch {}
+  if (section && section !== hero) {
+    scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
+  }
+  enhance();
+});
 motion.addEventListener("change", enhance);
 if (document.readyState === "complete") enhance();
 else addEventListener("load", enhance, { once: true });
