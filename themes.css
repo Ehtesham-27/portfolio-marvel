@@ -198,15 +198,13 @@ body:has(.web-wipe) .objects i {display:none}
   top:87%;
   left:50%;
   translate:-50% -50%;
-  width:11.6%;
+  width:13.2%;
   min-width:44px;
-  aspect-ratio:1;
+  aspect-ratio:10/9;
   padding:0;
-  border-radius:50%;
   cursor:pointer;
   pointer-events:auto;
-  background:#071425;
-  box-shadow:0 2px 5px #000,0 0 12px #55deff91,0 0 32px #008cff66;
+  background:transparent;
 }
 .chest-core::before {
   content:"";position:absolute;inset:-105%;border-radius:50%;
@@ -215,7 +213,7 @@ body:has(.web-wipe) .objects i {display:none}
   pointer-events:none;
 }
 .chest-core svg {display:block;position:relative;width:100%}
-.chest-core:is(:hover,:focus-visible) {filter:brightness(1.24);box-shadow:0 0 20px #76faff,0 0 46px #148aff99}
+.chest-core:is(:hover,:focus-visible) {filter:brightness(1.15) drop-shadow(0 0 8px #45dfff)}
 @media(prefers-reduced-motion:no-preference){
   .chest-core {transition:box-shadow .25s,filter .25s}
   .chest-core::before {animation:reactor-light 3s ease-in-out infinite alternate}
@@ -230,4 +228,23 @@ body:has(.web-wipe) .objects i {display:none}
   .theme-hint:is(:hover,:focus-visible) .hanging-spider {--drop:36px}
   .theme-hint:is(:hover,:focus-visible) .hanging-spider :is(svg,svg *) {pointer-events:auto}
   @media(max-width:1120px){.hanging-spider {--thread:8px}}
+}
+
+.chest-core svg {filter:drop-shadow(0 2px 3px #020913) drop-shadow(0 0 5px #36dcffad)}
+.charge-ring {stroke-dasharray:1;stroke-dashoffset:1}
+@media(prefers-reduced-motion:no-preference){
+  .chest-core.charging svg {animation:charge-core 1.55s ease-in both}
+  .charging .charge-ring {animation:trace-core 1.12s ease-in-out forwards}
+  .chest-core.charging::before {animation:spill-light 1.55s ease-out both}
+  @keyframes trace-core {to {stroke-dashoffset:0}}
+  @keyframes charge-core {
+    0% {filter:brightness(.85)}
+    70% {filter:brightness(1.35) drop-shadow(0 0 8px #26dfff)}
+    82%,100% {filter:brightness(1.8) drop-shadow(0 0 15px #84faff);scale:1.08}
+  }
+  @keyframes spill-light {
+    0% {opacity:.3;scale:.6}
+    70% {opacity:1;scale:1.4}
+    85%,100% {opacity:1;scale:2.6}
+  }
 }

@@ -18,8 +18,8 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="marvel.css?v=hang" id="marvel-style" media="not all" />
-    <link rel="stylesheet" href="themes.css?v=core" />
-    <script type="module" src="script.js?v=core"></script>
+    <link rel="stylesheet" href="themes.css?v=charge" />
+    <script type="module" src="script.js?v=charge"></script>
     <link rel="icon" href="assets/professional.svg" />
   </head>
   <body>
@@ -164,22 +164,36 @@
             alt="Portrait of Md Ehtesham"
           />
           <button class="chest-core pro-only" type="button" aria-label="Activate arc reactor and open Marvel theme" title="Activate Marvel theme">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
+            <svg viewBox="0 0 200 180" aria-hidden="true">
               <defs>
-                <linearGradient id="housing" x2=".75" y2="1">
-                  <stop stop-color="#d6eaff"/><stop offset=".28" stop-color="#223348"/>
-                  <stop offset=".55" stop-color="#060d19"/><stop offset=".83" stop-color="#557488"/><stop offset="1" stop-color="#1b2d40"/>
+                <linearGradient id="metal" x2=".35" y2="1">
+                  <stop stop-color="#fff7ec"/><stop offset=".23" stop-color="#707681"/>
+                  <stop offset=".48" stop-color="#dce2e7"/><stop offset=".7" stop-color="#565a66"/>
+                  <stop offset="1" stop-color="#c5c5c7"/>
                 </linearGradient>
-                <radialGradient id="plasma">
-                  <stop offset=".38" stop-color="#fff"/><stop offset=".76" stop-color="#abffff"/><stop offset="1" stop-color="#21bdff"/>
+                <radialGradient id="energy" cy=".42">
+                  <stop stop-color="white"/><stop offset=".42" stop-color="#ddffff"/>
+                  <stop offset="1" stop-color="#12cbea"/>
                 </radialGradient>
+                <g id="bracket" fill="url(#metal)" stroke="#0d1420" stroke-width="2.5" stroke-linejoin="round">
+                  <path d="M4 46 19 10H75L60 25H30L15 59Z"/>
+                  <path d="M28 14 34 8H52L59 15 53 22H35Z"/>
+                  <circle cx="16" cy="42" r="5" fill="#293442"/>
+                  <path d="M18 96 27 83 66 157 58 167Z"/>
+                  <path d="M27 99 34 95M31 109 39 105M36 119 44 115M41 129 49 125M46 139 54 135" stroke-width="5"/>
+                </g>
               </defs>
-              <circle cx="60" cy="60" r="58" fill="url(#housing)" stroke="#080c18" stroke-width="3"/>
-              <circle cx="60" cy="60" r="49" fill="#0e243a" stroke="#5cbfdb" stroke-width="2"/>
-              <circle cx="60" cy="60" r="40" fill="none" stroke="#84f6ff" stroke-width="14" pathLength="120" stroke-dasharray="7 3"/>
-              <circle cx="60" cy="60" r="40" fill="none" stroke="white" stroke-width="6" pathLength="120" stroke-dasharray="7 3"/>
-              <circle cx="60" cy="60" r="29" fill="url(#housing)" stroke="#7aeaff" stroke-width="2"/>
-              <circle cx="60" cy="60" r="23" fill="url(#plasma)"/>
+              <path d="M19 10H181L196 48 141 174H59L4 48Z" fill="#101621" stroke="#080e18" stroke-width="4"/>
+              <path d="M34 23H166L181 55 128 163H72L19 55Z" fill="url(#energy)" stroke="url(#metal)" stroke-width="7"/>
+              <g stroke="#23313c" stroke-width="6" fill="none">
+                <path id="ribs" d="M52 23 96 80 100 155M148 23 104 80M27 58H173M41 101H159M34 53 86 161M166 53 114 161"/>
+              </g>
+              <use href="#ribs" stroke="url(#metal)" stroke-width="3" fill="none"/>
+              <path d="M58 60H142L107 135H93Z" fill="#fff" stroke="url(#metal)" stroke-width="5"/>
+              <use href="#bracket"/><use href="#bracket" transform="translate(200) scale(-1 1)"/>
+              <path d="M57 10H143L145 19 130 32H118L114 44H86L82 32H70L55 19Z" fill="url(#metal)" stroke="#161823" stroke-width="3"/>
+              <path d="M79 13 87 4H113L121 13 113 23H87Z" fill="#d9d6d1" stroke="#232734" stroke-width="3"/>
+              <path class="charge-ring" d="M100 164H72L19 55 34 23H166L181 55 128 164Z" pathLength="1" fill="none" stroke="#dcffff" stroke-width="6"/>
             </svg>
           </button>
         </div>

@@ -149,12 +149,14 @@ function spinWeb() {
 
 applyTheme(root.dataset.theme);
 const soundButton = header.querySelector(".sound-toggle");
+const powerUp = new Audio("assets/suit-charge.wav");
+powerUp.volume = .62;
 const webShot = new Audio("assets/web-shot.wav");
 webShot.volume = .56;
 function setSound(enabled) {
   soundButton.setAttribute("aria-pressed", String(enabled));
   soundButton.textContent = enabled ? "Sound on" : "Sound off";
-  if (!enabled) webShot.pause();
+  if (!enabled) { webShot.pause(); powerUp.pause(); }
 }
 try { setSound(localStorage.getItem("portfolio-marvel.sound") !== "off"); } catch {}
 soundButton.addEventListener("click", () => {
@@ -238,8 +240,32 @@ function openMarvel() {
   picker.dispatchEvent(new Event("change"));
 }
 header.querySelector(".theme-hint").addEventListener("click", openMarvel);
-hero.querySelector(".chest-core").addEventListener("click", openMarvel);
+const reactor = hero.querySelector(".chest-core");
+let chargeTimer;
+function resetCharge() {
+  clearTimeout(chargeTimer);
+  chargeTimer = null;
+  powerUp.pause();
+  reactor.classList.remove("charging");
+  reactor.removeAttribute("aria-busy");
+}
+reactor.addEventListener("click", () => {
+  if (chargeTimer || root.dataset.theme !== "professional") return;
+  if (!motion.matches) return openMarvel();
+  reactor.classList.add("charging");
+  reactor.setAttribute("aria-busy", "true");
+  if (soundButton.getAttribute("aria-pressed") === "true") {
+    powerUp.currentTime = 0;
+    powerUp.play().catch(() => {});
+  }
+  chargeTimer = setTimeout(openMarvel, 1550);
+});
+window.addEventListener("pagehide", resetCharge);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) resetCharge();
+});
 picker.addEventListener("change", () => {
+  const fromReactor = Boolean(chargeTimer);
   const theme = picker.value;
   if (theme === root.dataset.theme) return;
   const section = [...document.querySelectorAll("main section")].reverse()
@@ -247,6 +273,7 @@ picker.addEventListener("change", () => {
   const offset = section?.getBoundingClientRect().top;
   let web;
   function switchTheme() {
+    resetCharge();
     ++generation;
     stop?.();
     stop = null;
@@ -258,7 +285,7 @@ picker.addEventListener("change", () => {
   }
 
   clearTrail();
-  if (motion.matches) shootWeb();
+  if (motion.matches && !fromReactor) shootWeb();
   document.querySelectorAll(".click-web").forEach(el => el.remove());
   transition?.skipTransition();
   if (!motion.matches) {
