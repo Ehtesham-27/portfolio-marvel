@@ -28,15 +28,23 @@ document.addEventListener("keydown", (event) => {
 
 const progressBar = document.querySelector("#reading-progress");
 let lastScroll = 0;
+let dropTimer;
+function retractSpider() {
+  clearTimeout(dropTimer);
+  progressBar.classList.remove("hanging");
+}
 function updateProgress() {
   const range = document.documentElement.scrollHeight - innerHeight;
   const fraction = range > 0 ? Math.min(1,Math.max(0,scrollY/range)) : 0;
   progressBar.hidden = document.documentElement.dataset.theme !== "marvel" || fraction === 0;
   if (progressBar.hidden) {
+    retractSpider();
     lastScroll = 0;
     return;
   }
   if (scrollY !== lastScroll) {
+    retractSpider();
+    dropTimer = setTimeout(() => progressBar.classList.add("hanging"), 440);
     progressBar.style.setProperty("--facing", scrollY > lastScroll ? 1 : -1);
     // Alternating sets of four legs move only as the page moves.
     const phase = fraction * innerWidth * Math.PI / 15;

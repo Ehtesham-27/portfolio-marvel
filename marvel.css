@@ -226,6 +226,7 @@ p,dd { color:#e2dacc; }
   background:#35121c;
   color:var(--paper);
   --tip:41px;
+  --spider-x:clamp(var(--tip) / 2,calc(var(--read) * 100%),100% - var(--tip) / 2);
 }
 .web-fill {
   height:100%;
@@ -245,7 +246,7 @@ p,dd { color:#e2dacc; }
   position:absolute;
   width:var(--tip);
   top:50%;
-  left:clamp(var(--tip) / 2,calc(var(--read) * 100%),100% - var(--tip) / 2);
+  left:var(--spider-x);
   translate:-50% -50%;
   overflow:visible;
   filter:drop-shadow(0 1px 0 #fff4dd) drop-shadow(0 -1px 0 #fff4dd) drop-shadow(0 2px 2px #100f1199);
@@ -261,3 +262,36 @@ p,dd { color:#e2dacc; }
   #reading-progress {--tip:33px;height:4px;bottom:-3px}
   header:has(nav:not([hidden])) #reading-progress {visibility:hidden}
 }
+
+@media(prefers-reduced-motion:no-preference) {
+  #reading-progress {--drop:0px;--travel:260ms cubic-bezier(.3,0,.25,1)}
+  #reading-progress.hanging {
+    --drop:clamp(42px,8vh,80px);
+    --travel:520ms cubic-bezier(.35,0,.38,1.22);
+  }
+  #reading-progress::after {
+    content:"";
+    position:absolute;
+    top:50%;
+    left:var(--spider-x);
+    width:2px;
+    height:var(--drop);
+    translate:-50% 0;
+    background:#fff;
+    box-shadow:0 0 2px #101020;
+    transition:height var(--travel);
+  }
+  #reading-progress .web-tip {
+    z-index:1;
+    top:calc(50% + var(--drop));
+    transition:top var(--travel), rotate 230ms ease;
+  }
+  #reading-progress.hanging .web-tip {rotate:calc(90deg * var(--facing,1))}
+  #reading-progress.hanging .stride-a {animation:leg-tuck .56s ease-in-out}
+  #reading-progress.hanging .stride-b {animation:leg-tuck .56s ease-in-out reverse}
+  @keyframes leg-tuck {
+    25% {transform:rotate(13deg)}
+    75% {transform:rotate(-13deg)}
+  }
+}
+
