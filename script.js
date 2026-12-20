@@ -1,9 +1,10 @@
-import {syncScrollWeb} from "./scroll-web.js?v=audio";
+import {syncScrollWeb} from "./scroll-web.js?v=swing";
 import {clearTrail, syncTrail} from "./trail.js";
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");
 const toggle = header.querySelector("[aria-controls=navigation]");
 const mobile = matchMedia("(max-width:780px)");
+const webTop = document.querySelector("#web-top");
 const links = [...nav.querySelectorAll("a")];
 
 function menu(open = false) {
@@ -26,6 +27,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 function highlight() {
+  webTop.hidden = document.documentElement.dataset.theme !== "marvel" || scrollY < innerHeight * .65;
   header.classList.toggle(
     "solid",
     scrollY > 20 || (mobile.matches && !nav.hidden),
@@ -178,11 +180,24 @@ document.addEventListener("pointerdown", event => {
 }, true);
 document.addEventListener("click", event => {
   if (root.dataset.theme !== "marvel" || !motion.matches || event.detail === 0 ||
-      event.target.closest(".theme-picker")) return;
+      event.target.closest(".theme-picker, #web-top")) return;
   const {clientX:x, clientY:y} = event;
   if (press && Math.hypot(x - press.x, y - press.y) > 9) return;
   castAt(x, y);
   shootWeb();
+});
+
+webTop.addEventListener("click", event => {
+  event.preventDefault();
+  if (webTop.classList.contains("swinging")) return;
+  if (motion.matches) {
+    webTop.classList.add("swinging");
+    shootWeb();
+    setTimeout(() => webTop.classList.remove("swinging"), 950);
+  }
+  if (location.hash) history.replaceState(history.state, "", "#home");
+  header.querySelector(".brand").focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:motion.matches ? "smooth" : "instant"});
 });
 
 let transition;
