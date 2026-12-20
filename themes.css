@@ -199,40 +199,6 @@ body:has(.armor-wipe) .objects i {display:none}
   background:#e3ffff;
   box-shadow:0 0 3px 1px #39eaff,0 0 9px 2px #068aff;
 }
-.suit-signal {
-  position:absolute;
-  right:145%;
-  top:42%;
-  translate:0 -50%;
-  color:#a1ecff;
-  font:600 clamp(9px,.72vw,11px)/1.45 monospace;
-  text-transform:uppercase;
-  letter-spacing:.09em;
-  white-space:nowrap;
-  text-align:right;
-  text-shadow:0 1px 4px #000,0 0 8px #028bff;
-}
-.suit-signal span {display:block;color:white}
-.suit-signal::after {
-  content:"";
-  position:absolute;
-  left:calc(100% + 5px);
-  top:50%;
-  width:clamp(14px,1.35vw,23px);
-  height:2px;
-  background:linear-gradient(90deg,#208bff45,#87faff);
-  transform-origin:left;
-}
-.chest-core.charging .suit-signal,
-.reactor-ripple ~ .chest-core .suit-signal {visibility:hidden}
-@media(prefers-reduced-motion:no-preference){
-  .suit-signal::after {animation:signal-trace 2.6s ease-in-out infinite}
-  @keyframes signal-trace {
-    0%,65%,100% {scale:1;opacity:.65}
-    72% {scale:.15 1;opacity:.4}
-    88% {scale:1;opacity:1}
-  }
-}
 .reactor-ripple {
   pointer-events:none;
   width:135%;

@@ -210,11 +210,8 @@ function openMarvel() {
 header.querySelector(".theme-hint").addEventListener("click", openMarvel);
 const reactor = hero.querySelector(".chest-core");
 let returnGlow;
-function emitReactorRipple() {
-  const ring = document.createElement("span");
-  ring.className = "reactor-ripple";
-  ring.setAttribute("aria-hidden", "true");
-  reactor.before(ring);
+const chargeDuration = 480;
+function animateSparks(inward) {
   const sparks = document.createElement("span");
   sparks.className = "core-sparks";
   sparks.setAttribute("aria-hidden", "true");
@@ -232,9 +229,19 @@ function emitReactorRipple() {
       {transform:path(.25), opacity:1, offset:.2},
       {transform:path(.78), opacity:.85, offset:.68},
       {transform:path(1) + " scale(.2)", opacity:0}
-    ], {duration:650 + Math.random()*390, delay:Math.random()*65,
+    ], {duration:inward ? chargeDuration - 115 + Math.random()*60 : 650 + Math.random()*390,
+        delay:Math.random() * (inward ? 35 : 65),
+        direction:inward ? "reverse" : "normal",
         easing:"cubic-bezier(.2,.55,.35,1)", fill:"both"});
   }
+  return sparks;
+}
+function emitReactorRipple() {
+  const ring = document.createElement("span");
+  ring.className = "reactor-ripple";
+  ring.setAttribute("aria-hidden", "true");
+  reactor.before(ring);
+  const sparks = animateSparks(false);
   const pulse = ring.animate([
     {transform:"scale(.09)", opacity:0},
     {transform:"scale(.22)", opacity:1, offset:.12},
@@ -248,6 +255,7 @@ function emitReactorRipple() {
 }
 let chargeTimer;
 function resetCharge(stopAudio = true) {
+  if (chargeTimer) hero.querySelector(".core-sparks")?.remove();
   clearTimeout(chargeTimer);
   chargeTimer = null;
   if (stopAudio) powerUp.pause();
@@ -258,6 +266,8 @@ reactor.addEventListener("click", () => {
   if (chargeTimer || root.dataset.theme !== "professional") return;
   if (!motion.matches) return openMarvel();
   returnGlow?.cancel();
+  hero.querySelectorAll(".reactor-ripple, .core-sparks").forEach(el => el.remove());
+  animateSparks(true);
   reactor.classList.add("charging");
   reactor.setAttribute("aria-busy", "true");
   if (soundButton.getAttribute("aria-pressed") === "true") {
@@ -265,7 +275,7 @@ reactor.addEventListener("click", () => {
     powerUp.currentTime = 0;
     powerUp.play().catch(() => {});
   }
-  chargeTimer = setTimeout(openMarvel, 480);
+  chargeTimer = setTimeout(openMarvel, chargeDuration);
 });
 window.addEventListener("pagehide", resetCharge);
 document.addEventListener("visibilitychange", () => {
