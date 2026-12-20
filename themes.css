@@ -60,49 +60,37 @@ header .resume {margin-left:0}
 [data-theme="professional"] .project-links a:first-child {color:var(--ink)}
 [data-theme="professional"] .resume[open] summary {border-radius:40px}
 
-/* The web is captured separately, above both snapshots of the page. */
-.web-wipe {
+.armor-wipe {
   position:fixed;
   inset:0;
-  width:100%;
-  height:100%;
-  z-index:100;
-  pointer-events:none;
-  fill:none;
-  stroke:#f3fcff;
-  stroke-linecap:round;
-  filter:drop-shadow(0 1px 2px #091528ba);
-  view-transition-name: silk;
+  z-index:300;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:
+    radial-gradient(circle,#38b1dc55,transparent 46%),
+    repeating-linear-gradient(0deg,#07dfff0d 0 1px,transparent 1px 5px),
+    repeating-conic-gradient(from 15deg,#101f30 0deg,#08121f 28deg,#355168 29deg,#07101b 30deg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(root), ::view-transition-group(silk) {
-    animation-duration:780ms;
-  }
-  ::view-transition-old(root) {animation:none}
-  ::view-transition-new(root) {
-    mix-blend-mode:normal;
-    animation:web-reveal 680ms cubic-bezier(.55,0,.24,1) both;
-  }
-  ::view-transition-group(silk) {z-index:1}
-  ::view-transition-new(silk), .web-wipe.fallback {
-    animation:web-cast 780ms cubic-bezier(.25,.7,.28,1) both;
-  }
-  @keyframes web-reveal {
-    from {clip-path:circle(0 at center)}
-    to {clip-path:circle(72vmax at center)}
-  }
-  @keyframes web-cast {
-    0% {opacity:0;transform:scale(.035) rotate(-12deg)}
-    14% {opacity:1}
-    52% {opacity:.98;transform:scale(1.03) rotate(0)}
-    66% {opacity:.86;transform:scale(1) rotate(0)}
-    100% {opacity:0;transform:scale(1.38) rotate(3deg)}
-  }
+.armor-hud {
+  position:relative;
+  width:min(68vw,64vh,490px);
+  aspect-ratio:1;
+  color:#62e9ff;
+  filter:drop-shadow(0 0 9px #14caff);
 }
-@media (prefers-reduced-motion: reduce) {
-  .web-wipe {display:none}
+.armor-hud svg:first-child {width:100%;animation:armor-lock .8s ease-out both}
+.armor-hud svg:last-child {position:absolute;inset:28%;width:44%;animation:core-lock .52s ease-out both}
+@keyframes armor-lock {
+  from {transform:rotate(-115deg) scale(1.45)}
+  65% {transform:rotate(6deg) scale(.97)}
+  to {transform:rotate(0) scale(1)}
 }
-body:has(.web-wipe) .objects i {display:none}
+@keyframes core-lock {
+  from {transform:scale(.35);opacity:0}
+  to {transform:scale(1);opacity:1}
+}
+body:has(.armor-wipe) .objects i {display:none}
 
 .click-web {
   position:fixed;
@@ -195,7 +183,7 @@ body:has(.web-wipe) .objects i {display:none}
 [data-theme="professional"] .scroll {left:67%}
 .chest-core {
   position:absolute;
-  top:87%;
+  top:90.5%;
   left:50%;
   translate:-50% -50%;
   width:13.2%;

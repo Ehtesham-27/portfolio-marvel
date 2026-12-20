@@ -1,4 +1,4 @@
-import {syncScrollWeb} from "./scroll-web.js?v=thread";
+import {syncScrollWeb} from "./scroll-web.js?v=armor";
 import {clearTrail, syncTrail} from "./trail.js";
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");
@@ -113,40 +113,6 @@ function applyTheme(theme) {
   highlight();
 }
 
-// Build a radial web in screen pixels so the arcs stay round on tall displays.
-function spinWeb() {
-  const w = innerWidth, h = innerHeight;
-  const radius = Math.hypot(w * .58, h * .58);
-  const strands = 18;
-  const point = (r, i) => {
-    const angle = (i + .12 * Math.sin(i * 4)) * 2 * Math.PI / strands;
-    return [Math.round(r * Math.cos(angle)), Math.round(r * Math.sin(angle))];
-  };
-  let spokes = "", arcs = "";
-  for (let i = 0; i < strands; i++) {
-    spokes += "M0 0L" + point(radius, i);
-    for (let j = 1; j <= 10; j++) {
-      const r = radius * Math.pow(j / 10, 1.45);
-      arcs += "M" + point(r, i) + "Q" + point(r * .82, i + .5) + " " + point(r, i + 1);
-    }
-  }
-  const web = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  web.classList.add("web-wipe");
-  web.setAttribute("aria-hidden", "true");
-  web.setAttribute("viewBox", "0 0 " + w + " " + h);
-  const group = document.createElementNS(web.namespaceURI, "g");
-  group.setAttribute("transform", "translate(" + w * .5 + " " + h * .5 + ")");
-  for (const [d, width] of [[spokes, 3.2], [arcs, 1.8]]) {
-    const path = document.createElementNS(web.namespaceURI, "path");
-    path.setAttribute("d", d);
-    path.setAttribute("stroke-width", width);
-    group.append(path);
-  }
-  web.append(group);
-  document.body.append(web);
-  return web;
-}
-
 applyTheme(root.dataset.theme);
 const soundButton = header.querySelector(".sound-toggle");
 const powerUp = new Audio("assets/suit-charge.wav");
@@ -255,6 +221,7 @@ reactor.addEventListener("click", () => {
   reactor.classList.add("charging");
   reactor.setAttribute("aria-busy", "true");
   if (soundButton.getAttribute("aria-pressed") === "true") {
+    powerUp.playbackRate = 1;
     powerUp.currentTime = 0;
     powerUp.play().catch(() => {});
   }
@@ -264,51 +231,63 @@ window.addEventListener("pagehide", resetCharge);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) resetCharge();
 });
-picker.addEventListener("change", () => {
+picker.addEventListener("change", async () => {
   const fromReactor = Boolean(chargeTimer);
   const theme = picker.value;
   if (theme === root.dataset.theme) return;
   const section = [...document.querySelectorAll("main section")].reverse()
     .find(el => el.getBoundingClientRect().top <= header.offsetHeight + 10);
   const offset = section?.getBoundingClientRect().top;
-  let web;
+
   function switchTheme() {
-    resetCharge();
+    if (fromReactor) resetCharge();
     ++generation;
     stop?.();
     stop = null;
     applyTheme(theme);
-    if (motion.matches) web = spinWeb();
+
     if (section && section !== hero) {
       scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
     }
   }
 
   clearTrail();
-  if (motion.matches && !fromReactor) shootWeb();
   document.querySelectorAll(".click-web").forEach(el => el.remove());
-  transition?.skipTransition();
+  transition?.remove();
+  transition = null;
   if (!motion.matches) {
     switchTheme();
-  } else if (document.startViewTransition) {
-    transition = document.startViewTransition(switchTheme);
-    const current = transition;
-    current.ready.catch(() => {
-      if (current === transition && motion.matches) web?.classList.add("fallback");
-    });
-    current.finished.then(async () => {
-      if (!web?.classList.contains("fallback")) web?.remove();
-      else setTimeout(() => web.remove(), 850);
-      if (current !== transition) return;
+    enhance();
+    return;
+  }
+
+  const armor = document.querySelector("#armor-template").content.firstElementChild.cloneNode(true);
+  transition = armor;
+  document.body.append(armor);
+  if (!fromReactor && soundButton.getAttribute("aria-pressed") === "true") {
+    powerUp.currentTime = .04;
+    powerUp.playbackRate = 1.75;
+    powerUp.play().catch(() => {});
+  }
+  // Swap the theme while the iris completely covers the page.
+  const open = "circle(75vmax at 50% 50%)";
+  const closed = "circle(0px at 50% 50%)";
+  try {
+    await armor.animate([{clipPath:closed},{clipPath:open}], {
+      duration:320,easing:"cubic-bezier(.55,0,.3,1)",fill:"forwards"
+    }).finished;
+    if (transition !== armor) return;
+    switchTheme();
+    await armor.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(1.38)"}], {
+      delay:130,duration:370,easing:"ease-in",fill:"forwards"
+    }).finished;
+  } finally {
+    armor.remove();
+    if (transition === armor) {
       transition = null;
       await enhance();
       if (motion.matches) hero.querySelector("canvas")?.animate([{opacity:0},{opacity:1}], {duration:220});
-    });
-  } else {
-    switchTheme();
-    enhance();
-    web?.classList.add("fallback");
-    setTimeout(() => web?.remove(), 850);
+    }
   }
 });
 motion.addEventListener("change", enhance);

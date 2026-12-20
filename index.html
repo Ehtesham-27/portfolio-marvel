@@ -18,8 +18,8 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="marvel.css?v=hang" id="marvel-style" media="not all" />
-    <link rel="stylesheet" href="themes.css?v=charge" />
-    <script type="module" src="script.js?v=charge"></script>
+    <link rel="stylesheet" href="themes.css?v=armor" />
+    <script type="module" src="script.js?v=armor"></script>
     <link rel="icon" href="assets/professional.svg" />
   </head>
   <body>
@@ -151,6 +151,23 @@
         </svg>
       </div>
     </header>
+    <template id="armor-template">
+      <div class="armor-wipe" aria-hidden="true">
+        <div class="armor-hud">
+          <svg viewBox="-150 -150 300 300" fill="none" stroke="currentColor">
+            <circle r="144" stroke-width="2" stroke-dasharray="55 10 2 6"/>
+            <circle r="132" stroke-width="10" pathLength="120" stroke-dasharray="1 3"/>
+            <circle r="115" stroke-width="3" pathLength="120" stroke-dasharray="28 12"/>
+            <circle r="100" stroke-width="13" pathLength="120" stroke-dasharray="8 2"/>
+            <circle r="85" stroke-width="2"/>
+          </svg>
+          <svg viewBox="0 0 120 120" fill="none" stroke="#93faff" stroke-linejoin="round">
+            <path d="M9 24H111L60 108Z" stroke-width="6"/>
+            <path d="M23 33H97L60 94Z" fill="#eaffff"/>
+          </svg>
+        </div>
+      </div>
+    </template>
     <main>
       <section id="home" aria-label="Introduction">
         <h1><span class="pro-only">Hi, I’m </span><span class="issue">Marvel fan edition &nbsp; / &nbsp; No. 01</span><strong>Md Ehtesham</strong></h1>

@@ -62,7 +62,7 @@ export function syncScrollWeb() {
     if (event.type === "scroll" && scrollY >= 3 && !document.hidden &&
         !layer.classList.contains("moving") && now - lastShot >= 1200 &&
         sound.getAttribute("aria-pressed") === "true" &&
-        !document.querySelector("#comic-intro, .web-wipe, .click-web, #web-top.swinging")) {
+        !document.querySelector("#comic-intro, .armor-wipe, .click-web, #web-top.swinging")) {
       lastShot = now;
       shot.currentTime = 0;
       shot.play().catch(() => {});
