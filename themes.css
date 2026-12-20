@@ -256,3 +256,11 @@ body:has(.armor-wipe) .objects i {display:none}
   animation:calibrate var(--lock-time) ease-out both;
 }
 @keyframes calibrate {from {transform:rotate(95deg)} to {transform:rotate(0)}}
+.armor-wipe.returning .armor-hud::before,
+.armor-wipe.returning .armor-hud svg {
+  animation-direction:reverse;
+}
+.armor-wipe.returning:not(.active) .armor-hud::before,
+.armor-wipe.returning:not(.active) .armor-hud svg {
+  animation:none;
+}

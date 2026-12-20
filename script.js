@@ -115,6 +115,8 @@ function applyTheme(theme) {
 
 applyTheme(root.dataset.theme);
 const soundButton = header.querySelector(".sound-toggle");
+const powerDown = new Audio("assets/suit-down.wav");
+powerDown.volume = .62;
 const powerUp = new Audio("assets/suit-charge.wav");
 powerUp.volume = .62;
 const webShot = new Audio("assets/web-shot.wav");
@@ -122,7 +124,7 @@ webShot.volume = .56;
 function setSound(enabled) {
   soundButton.setAttribute("aria-pressed", String(enabled));
   soundButton.textContent = enabled ? "Sound on" : "Sound off";
-  if (!enabled) { webShot.pause(); powerUp.pause(); }
+  if (!enabled) { webShot.pause(); powerUp.pause(); powerDown.pause(); }
 }
 try { setSound(localStorage.getItem("portfolio-marvel.sound") !== "off"); } catch {}
 soundButton.addEventListener("click", () => {
@@ -233,6 +235,7 @@ document.addEventListener("visibilitychange", () => {
 });
 picker.addEventListener("change", async () => {
   const fromReactor = Boolean(chargeTimer);
+  const reverse = picker.value === "professional";
   const theme = picker.value;
   if (theme === root.dataset.theme) return;
   const section = [...document.querySelectorAll("main section")].reverse()
@@ -246,7 +249,7 @@ picker.addEventListener("change", async () => {
     stop = null;
     applyTheme(theme);
 
-    if (section && section !== hero) {
+    if (!motion.matches && section && section !== hero) {
       scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
     }
   }
@@ -265,25 +268,45 @@ picker.addEventListener("change", async () => {
   transition = armor;
   document.body.append(armor);
   if (!fromReactor && soundButton.getAttribute("aria-pressed") === "true") {
-    powerUp.currentTime = .04;
-    powerUp.playbackRate = 1.75;
-    powerUp.play().catch(() => {});
+    const sound = reverse ? powerDown : powerUp;
+    (reverse ? powerUp : powerDown).pause();
+    sound.currentTime = 0;
+    sound.playbackRate = reverse ? 1 : 1.55;
+    sound.play().catch(() => {});
   }
-  // Measure the illuminated core before changing the portrait layout.
+  if (reverse) {
+    // Cover the layout swap before locating the incoming portrait.
+    armor.classList.add("returning");
+    await armor.animate([{opacity:0},{opacity:1}], {duration:230,easing:"ease-in-out"}).finished;
+    if (transition !== armor) return;
+    switchTheme();
+  }
+  const target = reactor.getBoundingClientRect();
+  if (target.top < header.offsetHeight || target.bottom > innerHeight) {
+    window.scrollTo({top:0,behavior:"instant"});
+    const bottom = reactor.getBoundingClientRect().bottom;
+    if (bottom > innerHeight) scrollBy({top:bottom-innerHeight+32,behavior:"instant"});
+    if (location.hash) history.replaceState(history.state,"","#home");
+  }
+  // Both directions use the same point on the Professional portrait.
   const box = reactor.getBoundingClientRect();
   const w = armor.clientWidth, h = armor.clientHeight;
   const onScreen = box.width && box.top >= 0 && box.bottom <= h + 2;
   const x = onScreen ? box.left + box.width / 2 : w / 2;
   const y = onScreen ? box.top + box.height * .48 : h / 2;
   const radius = Math.ceil(Math.hypot(Math.max(x,w-x), Math.max(y,h-y))) + 3;
-  const duration = fromReactor ? 870 : 630;
+  const duration = reverse ? 1090 : fromReactor ? 870 : 730;
   const hud = armor.querySelector(".armor-hud");
   const size = hud.offsetWidth;
   const startScale = onScreen ? box.width / size * 1.45 : .16;
   const origin = "translate(" + (x-w/2) + "px," + (y-h/2) + "px)";
-  const timing = {duration,easing:"cubic-bezier(.42,0,.22,1)",fill:"forwards"};
+  const timing = {
+    duration, easing:"cubic-bezier(.42,0,.22,1)", fill:"forwards",
+    direction:reverse ? "reverse" : "normal"
+  };
   const iris = r => "circle(" + r + "px at " + x + "px " + y + "px)";
   armor.style.setProperty("--lock-time", duration + "ms");
+  armor.classList.add("active");
   hud.animate([
     {transform:origin+" scale("+startScale+")"},
     {transform:"translate(0,0) scale(1)"}
@@ -297,7 +320,12 @@ picker.addEventListener("change", async () => {
   armor.append(wave);
   wave.animate([{transform:"scale(0)"},{transform:"scale(1)"}],timing);
   try {
+    if (reverse) {
+      armor.animate([{opacity:1},{opacity:.92,offset:.35},{opacity:.55,offset:.75},{opacity:0}],
+        {duration, easing:"ease-in-out", fill:"forwards"});
+    }
     await armor.animate([{clipPath:iris(0)},{clipPath:iris(radius)}],timing).finished;
+    if (reverse) return;
     if (transition !== armor) return;
     switchTheme();
     hud.animate([{transform:"scale(1)"},{transform:"scale(2.1)"}],
