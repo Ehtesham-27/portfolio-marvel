@@ -137,3 +137,35 @@ p,dd { color:#e2dacc; }
 @keyframes weave {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes stamp {from{opacity:0;transform:rotate(-17deg) scale(.35)}}
 @keyframes reveal-portfolio {to{opacity:0;transform:scale(1.48);visibility:hidden}}
+
+.scroll-web {
+  position:fixed;
+  inset:76px 0 0;
+  pointer-events:none;
+  z-index:5;
+  opacity:.12;
+  transition:opacity .6s ease-out;
+}
+.scroll-web.moving {opacity:.85;transition-duration:.12s}
+.scroll-web svg {
+  position:absolute;
+  width:clamp(96px,14vw,230px);
+  fill:none;
+  stroke:#fffbef;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  filter:drop-shadow(0 1px 1px #120924);
+  mask-image:linear-gradient(135deg,black 22%,transparent 68%);
+}
+.scroll-web svg:first-child {top:0;left:0}
+.scroll-web svg:last-child {bottom:0;right:0;transform:rotate(180deg)}
+.scroll-web path {
+  stroke-dasharray:1;
+  stroke-dashoffset:clamp(0,1 - (var(--weave) - var(--start)) * var(--speed),1);
+}
+@media(max-width:780px){
+  .scroll-web {top:64px}
+  .scroll-web svg {width:clamp(60px,16vw,115px);stroke-width:2.8;mask-image:linear-gradient(135deg,black 16%,transparent 49%)}
+}
+@media(prefers-reduced-motion:reduce){.scroll-web{display:none}}
+

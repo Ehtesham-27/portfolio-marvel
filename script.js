@@ -1,3 +1,4 @@
+import {syncScrollWeb} from "./scroll-web.js";
 import {clearTrail, syncTrail} from "./trail.js";
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");
@@ -70,6 +71,7 @@ function applyTheme(theme) {
   const professional = theme === "professional";
   root.dataset.theme = theme;
   syncTrail();
+  syncScrollWeb();
   picker.value = theme;
   document.getElementById("marvel-style").disabled = professional;
   document.title = "Md Ehtesham — " + (professional ? "Full Stack Developer" : "Marvel Fan Edition");
