@@ -123,10 +123,59 @@ const powerUp = new Audio("assets/suit-charge.wav");
 powerUp.volume = .62;
 const webShot = new Audio("assets/web-shot.wav");
 webShot.volume = .56;
+let heartAudio, heartbeat;
+function stopHeartbeat() {
+  if (!heartbeat) return;
+  const now = heartAudio.currentTime;
+  heartbeat.level.gain.setTargetAtTime(0, now, .014);
+  heartbeat.source.stop(now + .08);
+  heartbeat = null;
+}
+
+reactor.addEventListener("pointerenter", event => {
+  if (event.pointerType === "touch" || root.dataset.theme !== "marvel" ||
+      document.hidden || !motion.matches || !window.AudioContext ||
+      soundButton.getAttribute("aria-pressed") !== "true") return;
+  const pulses = reactor.getAnimations({subtree:true})
+    .filter(a => ["core-beat", "core-flux"].includes(a.animationName));
+  const beat = pulses.find(a => a.animationName === "core-beat");
+  if (!beat) return;
+  stopHeartbeat();
+  const ctx = heartAudio ??= new AudioContext();
+  ctx.resume().catch(stopHeartbeat);
+  const rate = ctx.sampleRate;
+  const cycle = beat.effect.getTiming().duration / 1000;
+  const buffer = ctx.createBuffer(1, Math.round(rate * cycle), rate);
+  const samples = buffer.getChannelData(0);
+  // Center each soft, falling bass note on the two CSS glow peaks.
+  for (const [peak, hz, volume] of [[.09, 72, .085], [.23, 86, .055]]) {
+    const start = Math.round((peak * cycle - .018) * rate);
+    for (let i = 0; i < rate * .24; i++) {
+      const t = i / rate;
+      const phase = 2 * Math.PI * (hz * t + 1.3 * (1 - Math.exp(-32 * t)));
+      const envelope = (1 - Math.exp(-120 * t)) * Math.exp(-24 * t);
+      samples[start + i] = volume * envelope * (Math.sin(phase) + .25 * Math.sin(2 * phase));
+    }
+  }
+  const source = ctx.createBufferSource();
+  const level = ctx.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  source.connect(level).connect(ctx.destination);
+  heartbeat = {source, level};
+  pulses.forEach(a => { a.currentTime = 0; });
+  source.start();
+});
+reactor.addEventListener("pointerleave", stopHeartbeat);
+reactor.addEventListener("pointercancel", stopHeartbeat);
+window.addEventListener("blur", stopHeartbeat);
+document.addEventListener("visibilitychange", stopHeartbeat);
+motion.addEventListener("change", stopHeartbeat);
+picker.addEventListener("change", stopHeartbeat);
 function setSound(enabled) {
   soundButton.setAttribute("aria-pressed", String(enabled));
   soundButton.textContent = enabled ? "Sound on" : "Sound off";
-  if (!enabled) { webShot.pause(); powerUp.pause(); powerDown.pause(); }
+  if (!enabled) { stopHeartbeat(); webShot.pause(); powerUp.pause(); powerDown.pause(); }
 }
 try { setSound(localStorage.getItem("portfolio-marvel.sound") !== "off"); } catch {}
 soundButton.addEventListener("click", () => {
