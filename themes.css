@@ -44,15 +44,14 @@ header .resume {margin-left:0}
   --ink:#13101c;
   --red:#ad83df;
 }
-[data-theme="professional"] :is(.issue,.marvel-only,.scene-art,.profiles,.sound-toggle) {display:none}
+[data-theme="professional"] :is(.issue,.marvel-only,.sound-toggle) {display:none}
 [data-theme="professional"] :is(.theme-picker select,.project-links a) {border-radius:30px}
 [data-theme="professional"] .downloads {background:#171120;color:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px #0006}
 [data-theme="professional"] .downloads a+a {border-color:var(--line)}
-[data-theme="professional"] .story {max-width:1050px;gap:0 44px}
-[data-theme="professional"] #about .story li {display:block;border:none;border-top:1px solid var(--line);background:none;box-shadow:none}
-[data-theme="professional"] .story li>div+div {padding:24px 0}
-[data-theme="professional"] .story span {border:none;transform:none;background:none;color:var(--accent);padding:0;letter-spacing:.12em;font-weight:550}
-[data-theme="professional"] .story a {color:var(--accent)}
+[data-theme="professional"] .actions a {border-radius:12px}
+[data-theme="professional"] .actions .primary {background:#e2baff;box-shadow:none}
+[data-theme="professional"] .halo {border:none;box-shadow:none;filter:blur(35px)}
+[data-theme="professional"] #about p {max-width:690px;text-align:center}
 [data-theme="professional"] h3 {font-style:normal;font-weight:650}
 [data-theme="professional"] .shot {border:1px solid var(--line);box-shadow:none;border-radius:16px}
 [data-theme="professional"] .project-links a {font-weight:550;border-width:1px}

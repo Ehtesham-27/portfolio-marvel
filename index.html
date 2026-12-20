@@ -18,7 +18,7 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="marvel.css" id="marvel-style" />
-    <link rel="stylesheet" href="themes.css" />
+    <link rel="stylesheet" href="themes.css?v=keycaps" />
     <script>
       try {
         if (localStorage.getItem("portfolio-marvel.theme") === "professional") {
@@ -27,7 +27,7 @@
         }
       } catch {}
     </script>
-    <script type="module" src="script.js"></script>
+    <script type="module" src="script.js?v=keycaps"></script>
     <link rel="icon" href="assets/mark.svg" />
   </head>
   <body>
@@ -81,7 +81,9 @@
         <div class="intro">
           <h2>Full Stack Developer</h2>
           <p>
-            I build web apps for campus life, coding practice and route planning.
+            <span class="marvel-only">I build web apps for campus life, coding practice and route planning.</span>
+            <span class="pro-only">I build web apps that help people learn, plan routes and solve
+            everyday problems.</span>
           </p>
         </div>
         <div class="actions">
@@ -108,7 +110,22 @@
       <section id="about" class="panel">
         <small>01 / About</small>
         <h2><span class="marvel-only">Origin <em>story.</em></span><span class="pro-only">Behind the <em>work.</em></span></h2>
-        <ol class="story">
+        <div class="pro-only">
+        <p>
+          I’m Md Ehtesham, a Computer Science Engineering student at Chandigarh
+          University. I like working on both sides of an interface, from the
+          logic that plans a day of coding practice to the screen that shows
+          what to tackle next.
+        </p>
+        <p>
+          Game development, 3D art and graphic design shape how I approach
+          motion and feedback in my web projects.
+        </p>
+        <div class="education">
+          Bachelor of Engineering · Chandigarh University · 2024–2028
+        </div>
+        </div>
+        <ol class="story marvel-only">
           <li>
             <div class="scene-art" aria-hidden="true">
               <svg viewBox="0 0 200 160">
@@ -197,7 +214,7 @@
             </div>
           </li>
         </ol>
-        <p class="next-role">I’m looking for a Software Engineer Trainee role where I can grow as a Python developer.</p>
+        <p class="next-role marvel-only">I’m looking for a Software Engineer Trainee role where I can grow as a Python developer.</p>
       </section>
       <section id="skills" class="panel">
         <small>02 / Skills</small>

@@ -57,7 +57,7 @@ async function enhance() {
   stop = null;
   if (!motion.matches || navigator.connection?.saveData) return;
   try {
-    const {start, startProfessional} = await import("./assets/scene.js");
+    const {start, startProfessional} = await import("./assets/scene.js?v=keycaps");
     if (generation !== request) return;
     stop = root.dataset.theme === "professional" ? startProfessional(hero) : start(hero);
   } catch (error) {

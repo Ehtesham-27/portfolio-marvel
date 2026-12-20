@@ -1,12 +1,63 @@
-import {
-  WebGLRenderer,
-  Scene,
-  OrthographicCamera,
-  Mesh,
-  TorusKnotGeometry,
-  TorusGeometry,
-  ShaderMaterial,
-} from "three";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import {WebGLRenderer, Scene, OrthographicCamera, Mesh, Group, MeshStandardMaterial,
+  DirectionalLight, HemisphereLight, CanvasTexture, SRGBColorSpace, 
+  ExtrudeGeometry, PlaneGeometry} from "three";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+
+function part(parent, geometry, color, x=0,y=0,z=0) {
+  const mesh = new Mesh(geometry,new MeshStandardMaterial({color,roughness:.36}));
+  mesh.position.set(x,y,z);
+  parent.add(mesh);
+  return mesh;
+}
+
+function key(label, color, ink) {
+  const group = new Group();
+  part(group,new RoundedBoxGeometry(1,1,.38,5,.14),color);
+  part(group,new RoundedBoxGeometry(.94,.94,.12,4,.06),0x49375f,0,0,-.19);
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=512;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle=ctx.strokeStyle=ink;
+  ctx.lineWidth=24;
+  ctx.lineJoin=ctx.lineCap="round";
+  ctx.textAlign="center";
+  ctx.font="bold 63px Arial";
+  if(label==="Codex"){
+    ctx.stroke(new Path2D("M176 294 C78 286 85 161 157 151 C197 44 347 70 357 169 C440 186 419 294 350 294 Z M207 168 L252 212 L207 255 M282 254 H324"));
+  } else if(label==="Claude Code"){
+    ctx.fillRect(143,122,226,128);
+    ctx.fillRect(106,185,300,44);
+    for(const x of [157,197,290,330]) ctx.fillRect(x,248,25,42);
+    for(const x of [183,307]) ctx.clearRect(x,160,22,42);
+  }
+  ctx.fillText(label,256,393,416);
+  const map=new CanvasTexture(canvas);
+  map.colorSpace=SRGBColorSpace;
+  const face=part(group,new PlaneGeometry(.89,.89),0xffffff,0,0,.192);
+  face.material.map=map;
+  face.material.transparent=true;
+  return group;
+}
+
+// Build the raised emblem from the same paths as its accessible link.
+function profileLogo(link, color) {
+  const group = new Group();
+  part(group, new RoundedBoxGeometry(.94,.94,.31,6,.17), color);
+  const svg = link.querySelector("svg").cloneNode(true);
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  const { paths } = new SVGLoader().parse(svg.outerHTML);
+  for (const path of paths) {
+    const geometry = new ExtrudeGeometry(path.toShapes(), {
+      depth: 1.45, bevelThickness: .15, bevelSize: .12, bevelSegments: 3
+    });
+    geometry.translate(-12,-12,0);
+    geometry.rotateX(Math.PI);
+    geometry.scale(.03,.03,.03);
+    part(group, geometry, 0xffffff, 0, 0, .198);
+  }
+  return group;
+}
 
 export function start(hero) {
   const layer = hero.querySelector(".objects");
@@ -15,31 +66,14 @@ export function start(hero) {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
   camera.position.z = 2000;
   const scene = new Scene();
-  // Simulate curved studio softboxes reflected in tinted chrome.
-  const chrome = new ShaderMaterial({
-    vertexShader: `
-      varying vec3 n;
-      void main(){
-        n = normalMatrix * normal;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
-      }`,
-    fragmentShader: `
-      varying vec3 n;
-      void main(){
-        vec3 N = normalize(n);
-        vec3 r = reflect(vec3(0.,0.,-1.),N);
-        float band = sin(5.*r.y + 3.*r.x + 1.4*r.z);
-        vec3 violet = mix(vec3(.32,.15,.92),vec3(.98,.22,.69),.5+.5*r.x);
-        vec3 col = vec3(.065,.035,.12) + violet*(.35+.22*band+.17*r.y);
-        col += vec3(.92,.82,1.) * pow(max(0.,band),16.) * (.66+.34*r.z);
-        col += violet * pow(1.-abs(N.z),2.);
-        col += vec3(.75,.61,1.)*pow(max(dot(r,normalize(vec3(-.6,.8,.3))),0.),10.);
-        gl_FragColor=vec4(col,1.);
-      }`,
-  });
-  const knot = new Mesh(new TorusKnotGeometry(1, 0.36, 176, 28), chrome);
-  const ring = new Mesh(new TorusGeometry(1, 0.4, 48, 100), chrome);
-  scene.add(knot, ring);
+  const links = [...hero.querySelectorAll(".profiles a")];
+  const logos = [profileLogo(links[0], 0x242337), profileLogo(links[1], 0x086bc5)];
+  const props=[key("Codex",0x233b81,"#ffffff"),key("Claude Code",0xffe9da,"#d45128")];
+  const light=new DirectionalLight(0xfff7f3,2.25);
+  light.position.set(-3,5,6);
+  const edge=new DirectionalLight(0xc480ff,3);
+  edge.position.set(4,0,-2);
+  scene.add(...props,...logos,light,edge,new HemisphereLight(0xffffff,0xb48adb,1.42));
   layer.append(renderer.domElement);
   layer.classList.add("live");
   function resize() {
@@ -54,9 +88,15 @@ export function start(hero) {
       bottom: -h / 2,
     });
     camera.updateProjectionMatrix();
-    knot.scale.setScalar(w * 0.032);
-    ring.scale.setScalar(w * 0.034);
+    const unit=Math.min(w*(w<=600?.142:.083),h*.135);
+    props.forEach(obj=>obj.scale.setScalar(unit));
+    logos.forEach((logo,i)=>{
+      const link = links[i];
+      logo.position.set(link.offsetLeft-w/2,h/2-link.offsetTop,0);
+      logo.userData.size = link.offsetWidth * .88;
+    });
   }
+  hero.classList.add("logos-ready");
   const size = new ResizeObserver(resize);
   size.observe(layer);
   resize();
@@ -78,20 +118,23 @@ export function start(hero) {
       h = layer.clientHeight;
     u += (x - u) * 0.07;
     v += (y - v) * 0.07;
-    const offset = w * (w / h < 1.2 ? 0.39 : 0.32);
-    knot.position.set(
-      -offset + u * 50,
-      Math.sin(t * 2) * 10 - v * 42 + scrollY * 0.17,
-      0,
-    );
-    ring.position.set(
-      offset - u * 54,
-      -h * 0.038 + Math.cos(t * 2) * 12 + v * 46 + scrollY * 0.24,
-      0,
-    );
-    knot.rotation.set(0.35 + v, 0.4 + u, t * 0.48);
-    ring.rotation.set(0.62 + v, 0.75 + u, t * 0.6, "ZXY");
-
+    const mobile=w<=600;
+    const spread=mobile?.385:w/h<1.2?.35:.29;
+    const positions=[[-spread,mobile?.14:.022,-.26],[spread,mobile?.075:.008,.23]];
+    props.forEach((obj,i)=>{
+      const [px,py,angle]=positions[i];
+      const drift=mobile?5:15;
+      obj.position.set(px*w+u*drift,py*h+Math.sin(t*2+i)*drift*.45-v*drift,0);
+      obj.rotation.set(.23+v*.42,Math.sign(px)*-.32+u*.58,angle+.06*Math.sin(t+i),"ZXY");
+    });
+    logos.forEach((logo,i)=>{
+      const active = links[i].matches(":hover, :focus-visible");
+      const side = i ? -1 : 1;
+      const tilt = active ? .15 : 1;
+      logo.rotation.set((.24 + v*.36)*tilt, (side*.42 + u*.5)*tilt,
+        (-side*.21 + .065*Math.sin(t*2+i))*tilt, "ZXY");
+      logo.scale.setScalar(logo.userData.size*(active ? 1.15 : 1));
+    });
     renderer.render(scene, camera);
     frame = requestAnimationFrame(draw);
   }
@@ -109,11 +152,16 @@ export function start(hero) {
     hero.removeEventListener("pointermove", move);
     hero.removeEventListener("pointerleave", reset);
 
+    hero.classList.remove("logos-ready");
     layer.classList.remove("live");
     renderer.domElement.remove();
-    knot.geometry.dispose();
-    ring.geometry.dispose();
-    chrome.dispose();
+    scene.traverse(obj=>{
+      if(!obj.isMesh) return;
+      obj.geometry.dispose();
+      obj.material.map?.dispose();
+      obj.material.dispose();
+    });
     renderer.dispose();
   };
 }
+
