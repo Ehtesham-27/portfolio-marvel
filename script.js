@@ -215,13 +215,36 @@ function emitReactorRipple() {
   ring.className = "reactor-ripple";
   ring.setAttribute("aria-hidden", "true");
   reactor.before(ring);
+  const sparks = document.createElement("span");
+  sparks.className = "core-sparks";
+  sparks.setAttribute("aria-hidden", "true");
+  reactor.before(sparks);
+  const reach = reactor.offsetWidth * 4;
+  for (let i = 0; i < 32; i++) {
+    const dot = document.createElement("span");
+    dot.style.width = dot.style.height = (2 + Math.random() * 2.5) + "px";
+    sparks.append(dot);
+    const angle = (i + Math.random()) * 2 * Math.PI / 32;
+    const distance = reach * (.42 + Math.random() * .58);
+    const path = t => `rotate(${angle}rad) translateX(${distance*t}px)`;
+    dot.animate([
+      {transform:path(0), opacity:0},
+      {transform:path(.25), opacity:1, offset:.2},
+      {transform:path(.78), opacity:.85, offset:.68},
+      {transform:path(1) + " scale(.2)", opacity:0}
+    ], {duration:650 + Math.random()*390, delay:Math.random()*65,
+        easing:"cubic-bezier(.2,.55,.35,1)", fill:"both"});
+  }
   const pulse = ring.animate([
     {transform:"scale(.09)", opacity:0},
     {transform:"scale(.22)", opacity:1, offset:.12},
     {transform:"scale(.68)", opacity:.6, offset:.55},
     {transform:"scale(1)", opacity:0}
   ], {duration:1150, easing:"cubic-bezier(.2,.55,.35,1)", fill:"forwards"});
-  pulse.onfinish = () => ring.remove();
+  pulse.onfinish = () => {
+    ring.remove();
+    sparks.remove();
+  };
 }
 let chargeTimer;
 function resetCharge(stopAudio = true) {
@@ -250,7 +273,7 @@ document.addEventListener("visibilitychange", () => {
 });
 picker.addEventListener("change", async () => {
   const fromReactor = Boolean(chargeTimer);
-  hero.querySelector(".reactor-ripple")?.remove();
+  hero.querySelectorAll(".reactor-ripple, .core-sparks").forEach(el => el.remove());
   returnGlow?.cancel();
   const reverse = picker.value === "professional";
   const theme = picker.value;
