@@ -131,3 +131,26 @@ body:has(.web-wipe) .objects i {display:none}
   to {transform:scale(1.18);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.click-web{display:none}}
+
+.theme-hint {display:none}
+[data-theme="professional"] .theme-hint {
+  display:block;
+  position:absolute;
+  top:50%;
+  left:100%;
+  translate:0 -50%;
+  white-space:nowrap;
+  cursor:pointer;
+  color:#f6b7e7;
+  font:600 14px Outfit,sans-serif;
+  padding:10px;
+}
+.theme-hint:hover {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1120px) {
+  [data-theme="professional"] .theme-picker {padding-bottom:21px}
+  [data-theme="professional"] .theme-picker svg {top:calc(50% - 10px)}
+  [data-theme="professional"] .theme-hint {
+    top:auto;bottom:-3px;left:0;width:100%;translate:none;
+    font-size:12px;padding:4px 0;
+  }
+}

@@ -8,7 +8,7 @@ An independent comic-themed portfolio with draggable Three.js props, sound effec
 
 Serve the repository root with a static HTTP server. GitHub Pages serves the main branch directly. The project demos are hosted separately.
 
-Visitors can choose Marvel or Professional in the header. This site stores that choice under its own local storage key.
+Visitors can choose Marvel or Professional in the header. Each page load starts in Professional mode. Use Try Marvel to switch for the current visit.
 
 After editing scene-source.js, professional-source.js or sounds.js, rebuild the checked-in WebGL module.
 

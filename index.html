@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-theme="marvel">
+<html lang="en" data-theme="professional">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Md Ehtesham — Marvel Fan Edition</title>
+    <title>Md Ehtesham — Full Stack Developer</title>
     <meta
       name="description"
       content="Explore Md Ehtesham’s work in full stack development, routing, creative coding and interactive 3D."
     />
-    <meta name="theme-color" content="#100f11" />
+    <meta name="theme-color" content="#09080e" />
     <link
       rel="preload"
       href="assets/outfit.woff2"
@@ -17,18 +17,10 @@
       crossorigin
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="marvel.css?v=hang" id="marvel-style" />
-    <link rel="stylesheet" href="themes.css?v=webclick" />
-    <script>
-      try {
-        if (localStorage.getItem("portfolio-marvel.theme") === "professional") {
-          document.documentElement.dataset.theme = "professional";
-          document.getElementById("marvel-style").disabled = true;
-        }
-      } catch {}
-    </script>
-    <script type="module" src="script.js?v=hang"></script>
-    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="marvel.css?v=hang" id="marvel-style" media="not all" />
+    <link rel="stylesheet" href="themes.css?v=profirst" />
+    <script type="module" src="script.js?v=profirst"></script>
+    <link rel="icon" href="assets/professional.svg" />
   </head>
   <body>
     <div id="comic-intro" hidden aria-hidden="true">
@@ -101,15 +93,16 @@
       <a href="#home" class="brand" aria-label="ME. Md Ehtesham home"
         >ME<span>.</span></a
       >
-      <label class="theme-picker">
+      <div class="theme-picker">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/>
         </svg>
         <select aria-label="Portfolio theme">
           <option value="marvel">Marvel</option>
-          <option value="professional">Professional</option>
+          <option value="professional" selected>Professional</option>
         </select>
-      </label>
+        <button type="button" class="theme-hint">Try Marvel →</button>
+      </div>
       <nav id="navigation" aria-label="Main">
         <a href="#about">About</a><a href="#skills">Skills</a
         ><a href="#projects">Projects</a><a href="#contact">Contact</a>

@@ -106,7 +106,7 @@ function applyTheme(theme) {
   syncTrail();
   syncScrollWeb();
   picker.value = theme;
-  document.getElementById("marvel-style").disabled = professional;
+  document.getElementById("marvel-style").media = professional ? "not all" : "all";
   document.title = "Md Ehtesham — " + (professional ? "Full Stack Developer" : "Marvel Fan Edition");
   document.querySelector('meta[name="theme-color"]').content = professional ? "#09080e" : "#100f11";
   document.querySelector('link[rel="icon"]').href = professional ? "assets/professional.svg" : "assets/mark.svg";
@@ -232,6 +232,11 @@ webTop.addEventListener("click", event => {
 });
 
 let transition;
+header.querySelector(".theme-hint").addEventListener("click", () => {
+  picker.value = "marvel";
+  picker.focus({preventScroll:true});
+  picker.dispatchEvent(new Event("change"));
+});
 picker.addEventListener("change", () => {
   const theme = picker.value;
   if (theme === root.dataset.theme) return;
@@ -245,7 +250,6 @@ picker.addEventListener("change", () => {
     stop = null;
     applyTheme(theme);
     if (motion.matches) web = spinWeb();
-    try { localStorage.setItem("portfolio-marvel.theme", theme); } catch {}
     if (section && section !== hero) {
       scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
     }
