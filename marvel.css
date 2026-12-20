@@ -295,3 +295,27 @@ p,dd { color:#e2dacc; }
   }
 }
 
+
+@media (max-width: 600px) {
+  /* Keep the whole row tappable around the smaller visible frames. */
+  header .theme-picker > svg, header .resume summary span {display:none}
+  header .theme-picker select, header details.resume summary {
+    height:44px;
+    padding:0 5px;
+    font-size:11px;
+    line-height:normal;
+    border:0;
+  }
+  header .theme-picker select {width:65px;padding-inline:4px}
+  header .theme-picker select:focus-visible {outline:0}
+  header .sound-toggle + details.resume {border:0;padding:0}
+  header details.resume summary {display:grid;place-items:center;padding-inline:7px}
+  header .theme-picker::after, header details.resume summary::after {
+    content:"";
+    position:absolute;
+    inset:8px 0;
+    border:1px solid currentColor;
+    pointer-events:none;
+  }
+  header .theme-picker:has(select:focus-visible)::after {border-width:2px}
+}
