@@ -209,6 +209,7 @@ function openMarvel() {
 }
 header.querySelector(".theme-hint").addEventListener("click", openMarvel);
 const reactor = hero.querySelector(".chest-core");
+let returnGlow;
 let chargeTimer;
 function resetCharge(stopAudio = true) {
   clearTimeout(chargeTimer);
@@ -220,6 +221,7 @@ function resetCharge(stopAudio = true) {
 reactor.addEventListener("click", () => {
   if (chargeTimer || root.dataset.theme !== "professional") return;
   if (!motion.matches) return openMarvel();
+  returnGlow?.cancel();
   reactor.classList.add("charging");
   reactor.setAttribute("aria-busy", "true");
   if (soundButton.getAttribute("aria-pressed") === "true") {
@@ -235,6 +237,7 @@ document.addEventListener("visibilitychange", () => {
 });
 picker.addEventListener("change", async () => {
   const fromReactor = Boolean(chargeTimer);
+  returnGlow?.cancel();
   const reverse = picker.value === "professional";
   const theme = picker.value;
   if (theme === root.dataset.theme) return;
@@ -321,6 +324,14 @@ picker.addEventListener("change", async () => {
   wave.animate([{transform:"scale(0)"},{transform:"scale(1)"}],timing);
   try {
     if (reverse) {
+      // Peak as the iris closes, then ease back to the current hover or idle style.
+      const rise = 260, fade = 1900;
+      returnGlow = reactor.animate([
+        {offset:0, easing:"ease-in"},
+        {offset:rise / (rise + fade), easing:"cubic-bezier(.22,0,.28,1)",
+          filter:"brightness(1.85) drop-shadow(0 0 7px #bfffff) drop-shadow(0 0 19px #00caff)"},
+        {offset:1}
+      ], {delay:duration - rise, duration:rise + fade});
       armor.animate([{opacity:1},{opacity:.92,offset:.35},{opacity:.55,offset:.75},{opacity:0}],
         {duration, easing:"ease-in-out", fill:"forwards"});
     }
