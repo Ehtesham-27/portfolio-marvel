@@ -60,26 +60,46 @@ header .resume {margin-left:0}
 [data-theme="professional"] .project-links a:first-child {color:var(--ink)}
 [data-theme="professional"] .resume[open] summary {border-radius:40px}
 
-/* Keep the header steady while the page crossfades underneath it. */
+/* The web is captured separately, above both snapshots of the page. */
+.web-wipe {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:100;
+  pointer-events:none;
+  fill:none;
+  stroke:#f3fcff;
+  stroke-linecap:round;
+  filter:drop-shadow(0 1px 2px #091528ba);
+  view-transition-name: silk;
+}
 @media (prefers-reduced-motion: no-preference) {
-  header { view-transition-name: site-header; }
-  ::view-transition-group(root),
-  ::view-transition-group(site-header) {
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(.35,0,.2,1);
+  ::view-transition-group(root), ::view-transition-group(silk) {
+    animation-duration:780ms;
   }
-  ::view-transition-old(root),
-  ::view-transition-old(site-header) {
-    animation: none;
-    mix-blend-mode: normal;
+  ::view-transition-old(root) {animation:none}
+  ::view-transition-new(root) {
+    mix-blend-mode:normal;
+    animation:web-reveal 680ms cubic-bezier(.55,0,.24,1) both;
   }
-  ::view-transition-new(root),
-  ::view-transition-new(site-header) {
-    mix-blend-mode: normal;
-    animation: theme-arrive 480ms cubic-bezier(.35,0,.2,1) both;
+  ::view-transition-group(silk) {z-index:1}
+  ::view-transition-new(silk), .web-wipe.fallback {
+    animation:web-cast 780ms cubic-bezier(.25,.7,.28,1) both;
   }
-  @keyframes theme-arrive {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  @keyframes web-reveal {
+    from {clip-path:circle(0 at center)}
+    to {clip-path:circle(72vmax at center)}
+  }
+  @keyframes web-cast {
+    0% {opacity:0;transform:scale(.035) rotate(-12deg)}
+    14% {opacity:1}
+    52% {opacity:.98;transform:scale(1.03) rotate(0)}
+    66% {opacity:.86;transform:scale(1) rotate(0)}
+    100% {opacity:0;transform:scale(1.38) rotate(3deg)}
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .web-wipe {display:none}
+}
+body:has(.web-wipe) .objects i {display:none}

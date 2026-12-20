@@ -76,6 +76,40 @@ function applyTheme(theme) {
   highlight();
 }
 
+// Build a radial web in screen pixels so the arcs stay round on tall displays.
+function spinWeb() {
+  const w = innerWidth, h = innerHeight;
+  const radius = Math.hypot(w * .58, h * .58);
+  const strands = 18;
+  const point = (r, i) => {
+    const angle = (i + .12 * Math.sin(i * 4)) * 2 * Math.PI / strands;
+    return [Math.round(r * Math.cos(angle)), Math.round(r * Math.sin(angle))];
+  };
+  let spokes = "", arcs = "";
+  for (let i = 0; i < strands; i++) {
+    spokes += "M0 0L" + point(radius, i);
+    for (let j = 1; j <= 10; j++) {
+      const r = radius * Math.pow(j / 10, 1.45);
+      arcs += "M" + point(r, i) + "Q" + point(r * .82, i + .5) + " " + point(r, i + 1);
+    }
+  }
+  const web = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  web.classList.add("web-wipe");
+  web.setAttribute("aria-hidden", "true");
+  web.setAttribute("viewBox", "0 0 " + w + " " + h);
+  const group = document.createElementNS(web.namespaceURI, "g");
+  group.setAttribute("transform", "translate(" + w * .5 + " " + h * .5 + ")");
+  for (const [d, width] of [[spokes, 3.2], [arcs, 1.8]]) {
+    const path = document.createElementNS(web.namespaceURI, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("stroke-width", width);
+    group.append(path);
+  }
+  web.append(group);
+  document.body.append(web);
+  return web;
+}
+
 applyTheme(root.dataset.theme);
 let transition;
 picker.addEventListener("change", () => {
@@ -84,11 +118,13 @@ picker.addEventListener("change", () => {
   const section = [...document.querySelectorAll("main section")].reverse()
     .find(el => el.getBoundingClientRect().top <= header.offsetHeight + 10);
   const offset = section?.getBoundingClientRect().top;
+  let web;
   function switchTheme() {
     ++generation;
     stop?.();
     stop = null;
     applyTheme(theme);
+    if (motion.matches) web = spinWeb();
     try { localStorage.setItem("portfolio-marvel.theme", theme); } catch {}
     if (section && section !== hero) {
       scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
@@ -101,11 +137,12 @@ picker.addEventListener("change", () => {
   } else if (document.startViewTransition) {
     transition = document.startViewTransition(switchTheme);
     const current = transition;
-    const fadeIn = () => document.body.animate?.([{opacity:.55}, {opacity:1}], {duration:320,easing:"ease-out"});
     current.ready.catch(() => {
-      if (current === transition && motion.matches) fadeIn();
+      if (current === transition && motion.matches) web?.classList.add("fallback");
     });
     current.finished.then(async () => {
+      if (!web?.classList.contains("fallback")) web?.remove();
+      else setTimeout(() => web.remove(), 850);
       if (current !== transition) return;
       transition = null;
       await enhance();
@@ -114,7 +151,8 @@ picker.addEventListener("change", () => {
   } else {
     switchTheme();
     enhance();
-    document.body.animate?.([{opacity:.55}, {opacity:1}], {duration:320,easing:"ease-out"});
+    web?.classList.add("fallback");
+    setTimeout(() => web?.remove(), 850);
   }
 });
 motion.addEventListener("change", enhance);
