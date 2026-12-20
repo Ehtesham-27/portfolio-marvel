@@ -217,17 +217,37 @@ body:has(.armor-wipe) .objects i {display:none}
 }
 .chest-core svg {display:block;position:relative;width:100%}
 .chest-core:is(:hover,:focus-visible) {filter:brightness(1.15) drop-shadow(0 0 8px #45dfff)}
+[data-theme="marvel"] .portrait {
+  mask-image:radial-gradient(ellipse 15% 10% at 50% 90.5%,black 42%,transparent),linear-gradient(black 82%,transparent);
+}
 [data-theme="marvel"] .chest-core {
-  top:83.5%;
   opacity:.72;
   filter:brightness(.78) saturate(.8);
   mix-blend-mode:screen;
 }
+@media(max-width:600px){
+  /* Match the Professional portrait's 13.2% reactor width. */
+  [data-theme="marvel"] .chest-core {width:calc(min(110vw, max(410px, 55svh)) * .132)}
+}
 [data-theme="marvel"] .chest-core:is(:hover,:focus-visible) {
   opacity:1;
-  filter:brightness(1.05);
+  filter:brightness(1.36) saturate(1.2) drop-shadow(0 0 10px #31dfff);
 }
 @media(prefers-reduced-motion:no-preference){
+  [data-theme="marvel"] .chest-core {transition:opacity .28s,filter .28s}
+  [data-theme="marvel"] .chest-core::before {animation:core-beat 3.6s ease-in-out infinite}
+  [data-theme="marvel"] .chest-core svg {animation:core-flux 3.6s ease-in-out infinite}
+  @keyframes core-beat {
+    0%,38%,100% {opacity:.45;scale:.8}
+    9% {opacity:1;scale:1.25}
+    16% {opacity:.62;scale:.93}
+    23% {opacity:.9;scale:1.1}
+  }
+  @keyframes core-flux {
+    0%,38%,100% {opacity:.8}
+    9%,23% {opacity:1}
+    16% {opacity:.86}
+  }
   .chest-core {transition:box-shadow .25s,filter .25s}
   .chest-core::before {animation:reactor-light 3s ease-in-out infinite alternate}
   @keyframes reactor-light {from{opacity:.55}to{opacity:1}}
