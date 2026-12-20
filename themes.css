@@ -44,7 +44,7 @@ header .resume {margin-left:0}
   --ink:#13101c;
   --red:#ad83df;
 }
-[data-theme="professional"] :is(.issue,.marvel-only,.sound-toggle) {display:none}
+[data-theme="professional"] :is(.issue,.marvel-only) {display:none}
 [data-theme="professional"] :is(.theme-picker select,.project-links a) {border-radius:30px}
 [data-theme="professional"] .downloads {background:#171120;color:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px #0006}
 [data-theme="professional"] .downloads a+a {border-color:var(--line)}

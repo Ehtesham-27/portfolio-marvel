@@ -14,11 +14,7 @@ function foldTail(buffer, seconds) {
 
 export function setupSounds(controls) {
   const ctx = new AudioContext();
-  const toggle = document.createElement("button");
-  toggle.className = "sound-toggle";
-  toggle.type = "button";
-  toggle.title = "Toggle helmet and hammer sounds";
-  document.querySelector(".resume").before(toggle);
+  const toggle = document.querySelector(".sound-toggle");
   const events = new AbortController();
   const options = {signal: events.signal};
   let enabled = true, active = null, wanted = null;
@@ -35,14 +31,15 @@ export function setupSounds(controls) {
     source.stop(now + seconds);
   }
 
-  function setEnabled(value) {
-    enabled = value;
-    wanted = null;
-    toggle.textContent = value ? "Sound on" : "Sound off";
-    toggle.setAttribute("aria-pressed", String(value));
-    fade(.025);
+  function syncSound() {
+    enabled = toggle.getAttribute("aria-pressed") === "true";
+    if (!enabled) {
+      wanted = null;
+      fade(.025);
+    }
   }
-  setEnabled(true);
+  syncSound();
+  toggle.addEventListener("click", syncSound, options);
   const clips = ["suit-charge", "thunder"].map(async (name,i) => {
     try {
       const response = await fetch("assets/" + name + ".wav", options);
@@ -76,7 +73,7 @@ export function setupSounds(controls) {
     source.start(start);
   }
 
-  toggle.onclick = () => setEnabled(!enabled);
+
   for (const type of ["pointerdown", "keydown", "click"]) {
     document.addEventListener(type, () => {
       if (ctx.state === "suspended") ctx.resume().catch(()=>{});
@@ -102,8 +99,8 @@ export function setupSounds(controls) {
   }, options);
   return () => {
     events.abort();
-    setEnabled(false);
+    wanted = null;
     ctx.close();
-    toggle.remove();
+
   };
 }

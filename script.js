@@ -1,6 +1,6 @@
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");
-const toggle = header.querySelector("button");
+const toggle = header.querySelector("[aria-controls=navigation]");
 const mobile = matchMedia("(max-width:780px)");
 const links = [...nav.querySelectorAll("a")];
 
@@ -57,7 +57,7 @@ async function enhance() {
   stop = null;
   if (!motion.matches || navigator.connection?.saveData) return;
   try {
-    const {start, startProfessional} = await import("./assets/scene.js?v=fade");
+    const {start, startProfessional} = await import("./assets/scene.js?v=thwip");
     if (generation !== request) return;
     stop = root.dataset.theme === "professional" ? startProfessional(hero) : start(hero);
   } catch (error) {
@@ -111,6 +111,26 @@ function spinWeb() {
 }
 
 applyTheme(root.dataset.theme);
+const soundButton = header.querySelector(".sound-toggle");
+const webShot = new Audio("assets/web-shot.wav");
+webShot.volume = .56;
+function setSound(enabled) {
+  soundButton.setAttribute("aria-pressed", String(enabled));
+  soundButton.textContent = enabled ? "Sound on" : "Sound off";
+  if (!enabled) webShot.pause();
+}
+try { setSound(localStorage.getItem("portfolio-marvel.sound") !== "off"); } catch {}
+soundButton.addEventListener("click", () => {
+  const enabled = soundButton.getAttribute("aria-pressed") !== "true";
+  setSound(enabled);
+  try { localStorage.setItem("portfolio-marvel.sound", enabled ? "on" : "off"); } catch {}
+});
+function shootWeb() {
+  if (soundButton.getAttribute("aria-pressed") !== "true" || document.hidden) return;
+  webShot.currentTime = 0;
+  webShot.play().catch(() => {});
+}
+
 let transition;
 picker.addEventListener("change", () => {
   const theme = picker.value;
@@ -131,6 +151,7 @@ picker.addEventListener("change", () => {
     }
   }
 
+  if (motion.matches) shootWeb();
   transition?.skipTransition();
   if (!motion.matches) {
     switchTheme();
