@@ -18,7 +18,7 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="marvel.css?v=hang" id="marvel-style" media="not all" />
-    <link rel="stylesheet" href="themes.css?v=profirst" />
+    <link rel="stylesheet" href="themes.css?v=spiderhint" />
     <script type="module" src="script.js?v=profirst"></script>
     <link rel="icon" href="assets/professional.svg" />
   </head>
@@ -101,7 +101,21 @@
           <option value="marvel">Marvel</option>
           <option value="professional" selected>Professional</option>
         </select>
-        <button type="button" class="theme-hint">Try Marvel →</button>
+        <button type="button" class="theme-hint">
+          <span class="hanging-spider" aria-hidden="true">
+            <svg viewBox="0 0 36 30">
+              <g fill="none" stroke="#ffc9df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 13 9 8 10 3 M13 15 5 12 2 7 M13 17 5 18 2 23 M14 19 9 23 10 28"/>
+                <path d="M22 13 27 8 26 3 M23 15 31 12 34 7 M23 17 31 18 34 23 M22 19 27 23 26 28"/>
+              </g>
+              <ellipse cx="18" cy="12" rx="7" ry="9" fill="#ec2044"/>
+              <path d="M15 7 18 10 21 7 19 12 21 15H15L17 12Z" fill="#340f27"/>
+              <circle cx="18" cy="19" r="7" fill="#201027" stroke="#ff4563" stroke-width="1.5"/>
+              <path fill="white" d="M13 17Q17 17 17 21Q13 22 13 17M23 17Q19 17 19 21Q23 22 23 17"/>
+            </svg>
+          </span>
+          Try Marvel <span aria-hidden="true">→</span>
+        </button>
       </div>
       <nav id="navigation" aria-label="Main">
         <a href="#about">About</a><a href="#skills">Skills</a
@@ -286,7 +300,7 @@
             </div>
           </li>
         </ol>
-        <p class="next-role marvel-only">I’m looking for a Software Engineer Trainee role where I can grow as a Python developer.</p>
+        <p class="next-role marvel-only">I’m looking for a Software Engineer Trainee role where I can grow as a Full Stack Developer.</p>
       </section>
       <section id="skills" class="panel">
         <small>02 / Skills</small>
