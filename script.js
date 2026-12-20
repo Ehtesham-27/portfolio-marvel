@@ -1,4 +1,4 @@
-import {syncScrollWeb} from "./scroll-web.js?v=swing";
+import {syncScrollWeb} from "./scroll-web.js?v=thread";
 import {clearTrail, syncTrail} from "./trail.js";
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");
@@ -26,7 +26,19 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const progressBar = document.querySelector("#reading-progress");
+function updateProgress() {
+  const range = document.documentElement.scrollHeight - innerHeight;
+  const fraction = range > 0 ? Math.min(1,Math.max(0,scrollY/range)) : 0;
+  progressBar.hidden = document.documentElement.dataset.theme !== "marvel" || fraction === 0;
+  if (progressBar.hidden) return;
+  progressBar.style.setProperty("--read", fraction);
+  progressBar.setAttribute("aria-valuenow", Math.round(fraction*100));
+}
+new ResizeObserver(updateProgress).observe(document.body);
+window.addEventListener("resize", updateProgress);
 function highlight() {
+  updateProgress();
   webTop.hidden = document.documentElement.dataset.theme !== "marvel" || scrollY < innerHeight * .65;
   header.classList.toggle(
     "solid",

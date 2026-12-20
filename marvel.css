@@ -216,3 +216,44 @@ p,dd { color:#e2dacc; }
 @media(max-width:600px){
   #web-top:not([hidden]) {bottom:calc(70px + env(safe-area-inset-bottom))}
 }
+
+/* A strand stretches along the header as the visitor reads. */
+#reading-progress {
+  position:absolute;
+  inset:auto 0 -4px;
+  height:5px;
+  pointer-events:none;
+  background:#35121c;
+  color:var(--paper);
+  --tip:26px;
+}
+.web-fill {
+  height:100%;
+  width:calc(var(--read) * 100%);
+  background:linear-gradient(90deg,#e51932,#ff374b 65%,#ffcf38);
+  box-shadow:0 1px 4px #80051c88;
+  overflow:hidden;
+}
+.web-fill::before {
+  content:"";
+  display:block;
+  height:100%;
+  background:repeating-linear-gradient(120deg,transparent 0 7px,#fff9 7px 9px,transparent 9px 16px),
+    linear-gradient(transparent 40%,#fff9 40% 60%,transparent 60%);
+}
+.web-tip {
+  position:absolute;
+  width:var(--tip);
+  top:50%;
+  left:clamp(15px,calc(var(--read) * 100%),100% - 15px);
+  translate:-50% -50%;
+  filter:drop-shadow(0 2px 2px #100f1199);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .web-tip {rotate:calc(var(--read) * 3turn)}
+  .web-fill::before {background-position:calc(var(--read) * 120px) 0}
+}
+@media(max-width:780px) {
+  #reading-progress {--tip:20px;height:4px;bottom:-3px}
+  header:has(nav:not([hidden])) #reading-progress {visibility:hidden}
+}

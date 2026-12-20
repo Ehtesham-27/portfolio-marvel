@@ -17,7 +17,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="marvel.css?v=swing" id="marvel-style" />
+    <link rel="stylesheet" href="marvel.css?v=thread" id="marvel-style" />
     <link rel="stylesheet" href="themes.css?v=webclick" />
     <script>
       try {
@@ -27,7 +27,7 @@
         }
       } catch {}
     </script>
-    <script type="module" src="script.js?v=swing"></script>
+    <script type="module" src="script.js?v=thread"></script>
     <link rel="icon" href="assets/mark.svg" />
   </head>
   <body>
@@ -130,6 +130,15 @@
       >
         ☰
       </button>
+      <div id="reading-progress" hidden role="progressbar" aria-label="Page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="web-fill"></div>
+        <svg class="web-tip" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="#18111c" stroke-width="2"/>
+          <path d="M16 2v28M2 16h28M6 6l20 20M6 26 26 6"/>
+          <path d="M16 5Q19 10 24 8Q22 13 27 16Q22 19 24 24Q19 22 16 27Q13 22 8 24Q10 19 5 16Q10 13 8 8Q13 10 16 5Z"/>
+          <circle cx="16" cy="16" r="5" fill="#ed1833" stroke="#ffcf38"/>
+        </svg>
+      </div>
     </header>
     <main>
       <section id="home" aria-label="Introduction">
