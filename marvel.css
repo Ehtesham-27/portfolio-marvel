@@ -77,3 +77,63 @@ p,dd { color:#e2dacc; }
   width:520px;
   height:520px;
 }
+
+/* Opening splash. The document loads underneath the web. */
+#comic-intro:not([hidden]) {
+  position:fixed;
+  inset:0;
+  z-index:200;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(#17041244 1px,transparent 1.5px) 0 0/5px 5px,
+    radial-gradient(circle,#f62937 0%,#bd0925 46%,#350719 105%);
+}
+.intro-web {
+  position:absolute;
+  width:150vmax;
+  height:150vmax;
+  color:#fff6e5;
+  stroke-width:1.15;
+  stroke-linecap:round;
+  filter:drop-shadow(0 2px 1px #440619);
+  transform:rotate(-9deg);
+}
+.intro-web path {
+  stroke-dasharray:1;
+  animation:weave .55s ease-out both;
+}
+.intro-web path+path {animation-delay:.16s;stroke-width:.85}
+.intro-stamp {
+  position:relative;
+  font:950 clamp(68px,10vw,140px)/1 Outfit,Arial,sans-serif;
+  letter-spacing:-.09em;
+  padding:.04em .22em .12em .14em;
+  color:var(--paper);
+  border:.05em solid var(--paper);
+  background:var(--ink);
+  box-shadow:.07em .07em var(--accent), .12em .12em var(--ink);
+  transform:rotate(-7deg) skew(-8deg);
+  animation:stamp .48s .16s cubic-bezier(.2,.85,.3,1.3) both;
+}
+.intro-stamp span {color:var(--red)}
+.intro-caption {
+  position:absolute;
+  bottom:9%;
+  padding:8px 15px;
+  color:var(--ink);
+  background:var(--accent);
+  border:3px solid;
+  box-shadow:4px 4px var(--ink);
+  font:900 clamp(11px,1.2vw,16px) Outfit,Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  transform:rotate(-2deg);
+}
+.intro-caption span {border-left:2px solid;margin-left:8px;padding-left:10px}
+#comic-intro.opening {animation:reveal-portfolio .4s ease-in both}
+@keyframes weave {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stamp {from{opacity:0;transform:rotate(-17deg) scale(.35)}}
+@keyframes reveal-portfolio {to{opacity:0;transform:scale(1.48);visibility:hidden}}

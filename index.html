@@ -17,7 +17,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="marvel.css?v=silk" id="marvel-style" />
+    <link rel="stylesheet" href="marvel.css?v=intro" id="marvel-style" />
     <link rel="stylesheet" href="themes.css?v=webclick" />
     <script>
       try {
@@ -31,6 +31,61 @@
     <link rel="icon" href="assets/mark.svg" />
   </head>
   <body>
+    <div id="comic-intro" hidden aria-hidden="true">
+      <svg class="intro-web" viewBox="-500 -500 1000 1000" fill="none" stroke="currentColor">
+        <defs>
+          <g id="silk-sector">
+            <path pathLength="1" d="M0 0V-530" />
+            <path pathLength="1" d="M0-78Q16-66 39-67.55 M0-112Q24-89 56-97 M0-157Q34-128 78.5-136
+              M0-219Q48-172 109.5-190 M0-302Q66-243 151-261.5 M0-414Q91-337 207-358.55
+              M0-530Q116-426 265-459" />
+          </g>
+        </defs>
+        <use href="#silk-sector" transform="rotate(0)"/>
+        <use href="#silk-sector" transform="rotate(30)"/>
+        <use href="#silk-sector" transform="rotate(60)"/>
+        <use href="#silk-sector" transform="rotate(90)"/>
+        <use href="#silk-sector" transform="rotate(120)"/>
+        <use href="#silk-sector" transform="rotate(150)"/>
+        <use href="#silk-sector" transform="rotate(180)"/>
+        <use href="#silk-sector" transform="rotate(210)"/>
+        <use href="#silk-sector" transform="rotate(240)"/>
+        <use href="#silk-sector" transform="rotate(270)"/>
+        <use href="#silk-sector" transform="rotate(300)"/>
+        <use href="#silk-sector" transform="rotate(330)"/>
+      </svg>
+      <div class="intro-stamp">ME<span>.</span></div>
+      <div class="intro-caption">Md Ehtesham <span>Fan edition / 01</span></div>
+    </div>
+    <script>
+      (() => {
+        const intro = document.getElementById("comic-intro");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        if (document.documentElement.dataset.theme !== "marvel" || reduced.matches) {
+          intro.remove();
+          return;
+        }
+        intro.hidden = false;
+        const listeners = new AbortController();
+        const options = {signal:listeners.signal, once:true};
+        function dismiss() {
+          listeners.abort();
+          intro.remove();
+        }
+        for (const event of ["pointerdown", "keydown", "wheel", "pagehide"]) {
+          window.addEventListener(event, dismiss, options);
+        }
+        reduced.addEventListener("change", dismiss, options);
+        const minimum = new Promise(resolve => setTimeout(resolve, 1050));
+        const loaded = new Promise(resolve => window.addEventListener("load", resolve, options));
+        Promise.all([minimum, loaded]).then(() => {
+          if (!intro.isConnected) return;
+          intro.classList.add("opening");
+          setTimeout(dismiss, 420);
+        });
+        setTimeout(dismiss, 2600);
+      })();
+    </script>
     <a class="skip" href="#about">Skip introduction</a>
     <header>
       <a href="#home" class="brand" aria-label="ME. Md Ehtesham home"

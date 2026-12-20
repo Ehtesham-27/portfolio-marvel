@@ -231,8 +231,19 @@ picker.addEventListener("change", () => {
   }
 });
 motion.addEventListener("change", enhance);
-if (document.readyState === "complete") enhance();
-else addEventListener("load", enhance, { once: true });
+function startScene() {
+  const intro = document.getElementById("comic-intro");
+  if (!intro) return enhance();
+  const initial = generation;
+  const observer = new MutationObserver(() => {
+    if (intro.isConnected) return;
+    observer.disconnect();
+    if (generation === initial) enhance();
+  });
+  observer.observe(document.body, {childList:true});
+}
+if (document.readyState === "complete") startScene();
+else addEventListener("load", startScene, { once: true });
 
 const resumes = header.querySelector("details.resume");
 document.addEventListener("click", event => {
