@@ -1,4 +1,4 @@
-import {syncScrollWeb} from "./scroll-web.js";
+import {syncScrollWeb} from "./scroll-web.js?v=audio";
 import {clearTrail, syncTrail} from "./trail.js";
 const header = document.querySelector("header");
 const nav = document.querySelector("nav");

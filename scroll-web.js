@@ -51,16 +51,39 @@ export function syncScrollWeb() {
     layer.style.setProperty("--weave", (.26 + .74 * progress).toFixed(4));
     layer.hidden = scrollY < 3;
   }
-  function scroll() {
+  const shot = new Audio("assets/web-shot.wav");
+  shot.volume = .23;
+  const sound = document.querySelector(".sound-toggle");
+  const silence = () => shot.pause();
+  let lastShot = -Infinity;
+
+  function scroll(event) {
+    const now = performance.now();
+    if (event.type === "scroll" && scrollY >= 3 && !document.hidden &&
+        !layer.classList.contains("moving") && now - lastShot >= 1200 &&
+        sound.getAttribute("aria-pressed") === "true" &&
+        !document.querySelector("#comic-intro, .web-wipe, .click-web")) {
+      lastShot = now;
+      shot.currentTime = 0;
+      shot.play().catch(() => {});
+    }
     if (!frame) frame = requestAnimationFrame(draw);
     layer.classList.add("moving");
     clearTimeout(timer);
-    timer = setTimeout(() => layer.classList.remove("moving"), 360);
+    timer = setTimeout(() => {
+      layer.classList.remove("moving");
+      if (shot.paused || !shot.currentTime) silence();
+    }, 360);
   }
   draw();
+  sound.addEventListener("click", silence);
+  document.addEventListener("visibilitychange", silence);
   window.addEventListener("scroll", scroll, {passive:true});
   window.addEventListener("resize", scroll);
   dispose = () => {
+    silence();
+    sound.removeEventListener("click", silence);
+    document.removeEventListener("visibilitychange", silence);
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     window.removeEventListener("scroll", scroll);
