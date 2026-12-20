@@ -287,3 +287,33 @@ body:has(.armor-wipe) .objects i {display:none}
 .armor-wipe.returning:not(.active) .armor-hud svg {
   animation:none;
 }
+
+@media (max-width:600px) {
+  [data-theme="professional"] header {
+    .theme-picker > svg, .resume summary span {display:none}
+    .theme-picker {padding-bottom:18px}
+    .theme-hint {font-size:11px;justify-content:center}
+    .theme-picker select, details.resume summary {
+      height:44px;
+      padding:0 6px;
+      font-size:11px;
+      line-height:normal;
+      border:0;
+    }
+    .theme-picker select {width:96px}
+    .sound-toggle + details.resume {border:0;padding:0}
+    details.resume summary {display:grid;place-items:center;padding-inline:9px}
+    .theme-picker::after, details.resume summary::after {
+      content:"";
+      position:absolute;
+      inset:8px 0;
+      border:1px solid #ffffff50;
+      border-radius:30px;
+      pointer-events:none;
+    }
+    .theme-picker::after {bottom:26px}
+    .theme-picker select:focus-visible {outline:none}
+    .theme-picker:has(select:focus-visible)::after {border:2px solid currentColor}
+    details.resume[open] summary {background:transparent;color:var(--accent)}
+  }
+}
