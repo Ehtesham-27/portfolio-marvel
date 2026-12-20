@@ -210,6 +210,19 @@ function openMarvel() {
 header.querySelector(".theme-hint").addEventListener("click", openMarvel);
 const reactor = hero.querySelector(".chest-core");
 let returnGlow;
+function emitReactorRipple() {
+  const ring = document.createElement("span");
+  ring.className = "reactor-ripple";
+  ring.setAttribute("aria-hidden", "true");
+  reactor.before(ring);
+  const pulse = ring.animate([
+    {transform:"scale(.09)", opacity:0},
+    {transform:"scale(.22)", opacity:1, offset:.12},
+    {transform:"scale(.68)", opacity:.6, offset:.55},
+    {transform:"scale(1)", opacity:0}
+  ], {duration:1150, easing:"cubic-bezier(.2,.55,.35,1)", fill:"forwards"});
+  pulse.onfinish = () => ring.remove();
+}
 let chargeTimer;
 function resetCharge(stopAudio = true) {
   clearTimeout(chargeTimer);
@@ -237,6 +250,7 @@ document.addEventListener("visibilitychange", () => {
 });
 picker.addEventListener("change", async () => {
   const fromReactor = Boolean(chargeTimer);
+  hero.querySelector(".reactor-ripple")?.remove();
   returnGlow?.cancel();
   const reverse = picker.value === "professional";
   const theme = picker.value;
@@ -336,8 +350,11 @@ picker.addEventListener("change", async () => {
         {duration, easing:"ease-in-out", fill:"forwards"});
     }
     await armor.animate([{clipPath:iris(0)},{clipPath:iris(radius)}],timing).finished;
-    if (reverse) return;
     if (transition !== armor) return;
+    if (reverse) {
+      if (motion.matches) emitReactorRipple();
+      return;
+    }
     switchTheme();
     hud.animate([{transform:"scale(1)"},{transform:"scale(2.1)"}],
       {duration:520,easing:"cubic-bezier(.5,0,.7,1)",fill:"forwards"});

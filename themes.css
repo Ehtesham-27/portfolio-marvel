@@ -181,11 +181,22 @@ body:has(.armor-wipe) .objects i {display:none}
   mask-image:linear-gradient(black 80%,transparent 100%);
 }
 [data-theme="professional"] .scroll {left:67%}
-.chest-core {
+.chest-core, .reactor-ripple {
   position:absolute;
   top:90.5%;
   left:50%;
   translate:-50% -50%;
+}
+.reactor-ripple {
+  pointer-events:none;
+  width:135%;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    transparent 60%, #136fff26 74%, #199aff80 84%, #adfaff 85%,
+    #009cffaa 86%, #146aff40 90%, transparent 100%);
+}
+.chest-core {
   width:13.2%;
   min-width:44px;
   aspect-ratio:10/9;
