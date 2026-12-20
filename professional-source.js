@@ -142,6 +142,8 @@ export function start(hero) {
     cancelAnimationFrame(frame);
     if (entry.isIntersecting) frame = requestAnimationFrame(draw);
   });
+  // Paint before the browser captures the new theme.
+  if (hero.getBoundingClientRect().bottom > 0) draw(performance.now());
   visible.observe(hero);
   hero.addEventListener("pointermove", move);
   hero.addEventListener("pointerleave", reset);

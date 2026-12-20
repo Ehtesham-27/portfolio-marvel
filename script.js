@@ -57,7 +57,7 @@ async function enhance() {
   stop = null;
   if (!motion.matches || navigator.connection?.saveData) return;
   try {
-    const {start, startProfessional} = await import("./assets/scene.js?v=keycaps");
+    const {start, startProfessional} = await import("./assets/scene.js?v=fade");
     if (generation !== request) return;
     stop = root.dataset.theme === "professional" ? startProfessional(hero) : start(hero);
   } catch (error) {
@@ -77,16 +77,32 @@ function applyTheme(theme) {
 }
 
 applyTheme(root.dataset.theme);
+let transition;
 picker.addEventListener("change", () => {
+  const theme = picker.value;
+  if (theme === root.dataset.theme) return;
   const section = [...document.querySelectorAll("main section")].reverse()
     .find(el => el.getBoundingClientRect().top <= header.offsetHeight + 10);
   const offset = section?.getBoundingClientRect().top;
-  applyTheme(picker.value);
-  try { localStorage.setItem("portfolio-marvel.theme", picker.value); } catch {}
-  if (section && section !== hero) {
-    scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
+  async function switchTheme() {
+    applyTheme(theme);
+    try { localStorage.setItem("portfolio-marvel.theme", theme); } catch {}
+    if (section && section !== hero) {
+      scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
+    }
+    await enhance();
   }
-  enhance();
+
+  transition?.skipTransition();
+  if (!motion.matches) {
+    switchTheme();
+  } else if (document.startViewTransition) {
+    transition = document.startViewTransition(switchTheme);
+    transition.ready.catch(() => {}); // A newer selection can skip this transition.
+  } else {
+    switchTheme();
+    document.body.animate?.([{opacity:.55}, {opacity:1}], {duration:320,easing:"ease-out"});
+  }
 });
 motion.addEventListener("change", enhance);
 if (document.readyState === "complete") enhance();

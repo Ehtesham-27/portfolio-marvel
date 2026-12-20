@@ -59,3 +59,27 @@ header .resume {margin-left:0}
 [data-theme="professional"] .projects .scope {color:#c2bdcc}
 [data-theme="professional"] .project-links a:first-child {color:var(--ink)}
 [data-theme="professional"] .resume[open] summary {border-radius:40px}
+
+/* Keep the header steady while the page crossfades underneath it. */
+@media (prefers-reduced-motion: no-preference) {
+  header { view-transition-name: site-header; }
+  ::view-transition-group(root),
+  ::view-transition-group(site-header) {
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(.35,0,.2,1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-old(site-header) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root),
+  ::view-transition-new(site-header) {
+    mix-blend-mode: normal;
+    animation: theme-arrive 480ms cubic-bezier(.35,0,.2,1) both;
+  }
+  @keyframes theme-arrive {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
