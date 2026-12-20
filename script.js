@@ -27,11 +27,22 @@ document.addEventListener("keydown", (event) => {
 });
 
 const progressBar = document.querySelector("#reading-progress");
+let lastScroll = 0;
 function updateProgress() {
   const range = document.documentElement.scrollHeight - innerHeight;
   const fraction = range > 0 ? Math.min(1,Math.max(0,scrollY/range)) : 0;
   progressBar.hidden = document.documentElement.dataset.theme !== "marvel" || fraction === 0;
-  if (progressBar.hidden) return;
+  if (progressBar.hidden) {
+    lastScroll = 0;
+    return;
+  }
+  if (scrollY !== lastScroll) {
+    progressBar.style.setProperty("--facing", scrollY > lastScroll ? 1 : -1);
+    // Alternating sets of four legs move only as the page moves.
+    const phase = fraction * innerWidth * Math.PI / 15;
+    progressBar.style.setProperty("--step", (Math.sin(phase) * 10).toFixed(2) + "deg");
+    lastScroll = scrollY;
+  }
   progressBar.style.setProperty("--read", fraction);
   progressBar.setAttribute("aria-valuenow", Math.round(fraction*100));
 }

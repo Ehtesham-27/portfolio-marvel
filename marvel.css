@@ -225,7 +225,7 @@ p,dd { color:#e2dacc; }
   pointer-events:none;
   background:#35121c;
   color:var(--paper);
-  --tip:26px;
+  --tip:41px;
 }
 .web-fill {
   height:100%;
@@ -245,15 +245,19 @@ p,dd { color:#e2dacc; }
   position:absolute;
   width:var(--tip);
   top:50%;
-  left:clamp(15px,calc(var(--read) * 100%),100% - 15px);
+  left:clamp(var(--tip) / 2,calc(var(--read) * 100%),100% - var(--tip) / 2);
   translate:-50% -50%;
-  filter:drop-shadow(0 2px 2px #100f1199);
+  overflow:visible;
+  filter:drop-shadow(0 1px 0 #fff4dd) drop-shadow(0 -1px 0 #fff4dd) drop-shadow(0 2px 2px #100f1199);
 }
 @media(prefers-reduced-motion:no-preference) {
-  .web-tip {rotate:calc(var(--read) * 3turn)}
+  .web-tip {scale:var(--facing,1) 1}
+  .stride-a, .stride-b {transform-origin:25px 18px}
+  .stride-a {transform:rotate(var(--step,0deg))}
+  .stride-b {transform:rotate(calc(-1 * var(--step,0deg)))}
   .web-fill::before {background-position:calc(var(--read) * 120px) 0}
 }
 @media(max-width:780px) {
-  #reading-progress {--tip:20px;height:4px;bottom:-3px}
+  #reading-progress {--tip:33px;height:4px;bottom:-3px}
   header:has(nav:not([hidden])) #reading-progress {visibility:hidden}
 }
