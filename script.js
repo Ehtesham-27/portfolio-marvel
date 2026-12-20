@@ -84,13 +84,15 @@ picker.addEventListener("change", () => {
   const section = [...document.querySelectorAll("main section")].reverse()
     .find(el => el.getBoundingClientRect().top <= header.offsetHeight + 10);
   const offset = section?.getBoundingClientRect().top;
-  async function switchTheme() {
+  function switchTheme() {
+    ++generation;
+    stop?.();
+    stop = null;
     applyTheme(theme);
     try { localStorage.setItem("portfolio-marvel.theme", theme); } catch {}
     if (section && section !== hero) {
       scrollBy({top:section.getBoundingClientRect().top-offset,behavior:"instant"});
     }
-    await enhance();
   }
 
   transition?.skipTransition();
@@ -98,9 +100,20 @@ picker.addEventListener("change", () => {
     switchTheme();
   } else if (document.startViewTransition) {
     transition = document.startViewTransition(switchTheme);
-    transition.ready.catch(() => {}); // A newer selection can skip this transition.
+    const current = transition;
+    const fadeIn = () => document.body.animate?.([{opacity:.55}, {opacity:1}], {duration:320,easing:"ease-out"});
+    current.ready.catch(() => {
+      if (current === transition && motion.matches) fadeIn();
+    });
+    current.finished.then(async () => {
+      if (current !== transition) return;
+      transition = null;
+      await enhance();
+      if (motion.matches) hero.querySelector("canvas")?.animate([{opacity:0},{opacity:1}], {duration:220});
+    });
   } else {
     switchTheme();
+    enhance();
     document.body.animate?.([{opacity:.55}, {opacity:1}], {duration:320,easing:"ease-out"});
   }
 });
